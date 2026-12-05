@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  body{margin:0;font-family:"Orbitron","Rajdhani",ui-monospace,monospace}
+  .screen{position:relative;height:660px;border-radius:14px;overflow:hidden;padding:16px;box-sizing:border-box;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 25%, rgba(140,40,200,.45), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 60%, rgba(0,140,220,.35), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 60% 10%, rgba(255,90,60,.25), transparent 70%),
+      linear-gradient(#03030c,#070418 60%,#02020a);
+    color:#d8f3ff;}
+  #stars{position:absolute;inset:0}
+  .lane{position:absolute;top:0;bottom:150px;width:1px;background:linear-gradient(transparent,rgba(120,220,255,.25),transparent)}
+  .hud{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5}
+  .panel{background:rgba(10,20,40,.55);border:1px solid rgba(100,220,255,.35);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px);box-shadow:0 0 18px rgba(0,200,255,.15) inset}
+  .lbl{font-size:10px;letter-spacing:3px;color:#7fbfd8}
+  .big{font-size:26px;font-weight:800;color:#fff;text-shadow:0 0 12px #3cf}
+  .pips{display:flex;gap:4px;margin-top:4px}
+  .pip{width:18px;height:8px;border-radius:2px;background:#3cf;box-shadow:0 0 8px #3cf}
+  .pip.off{background:#22303f;box-shadow:none}
+  .wpm{color:#ffd166;text-shadow:0 0 10px #f90}
+  .obj{position:absolute;z-index:3}
+  .tag{position:absolute;transform:translateX(-50%);font-size:13px;font-weight:700;letter-spacing:2px;padding:5px 10px;border-radius:8px;z-index:6;white-space:nowrap}
+  .tag.left{border:1px solid #3cf;background:rgba(0,60,90,.6);box-shadow:0 0 16px rgba(0,200,255,.5)}
+  .tag.right{border:1px solid #c6f;background:rgba(60,0,90,.55);box-shadow:0 0 16px rgba(200,100,255,.4)}
+  .tag.danger{border:1px solid #f55;background:rgba(90,0,0,.5);color:#fbb}
+  .typed{color:#5f5;text-shadow:0 0 8px #5f5}
+  .ghost{color:#7f95a8}
+  .console{position:absolute;left:16px;right:16px;bottom:16px;height:118px;z-index:6;display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:10px}
+  .word{display:flex;align-items:center;justify-content:center;font-size:40px;letter-spacing:8px;font-weight:800}
+  .caret{display:inline-block;width:3px;height:40px;background:#5f5;margin:0 2px;box-shadow:0 0 10px #5f5;vertical-align:middle}
+  .queue{font-size:13px;letter-spacing:2px;color:#9ab;line-height:1.9}
+  .queue b{color:#fff}
+  .miss{display:flex;gap:5px;margin-top:6px}
+  .miss i{width:14px;height:14px;border-radius:50%;border:1px solid #f66;display:block}
+  .miss i.hit{background:#f44;box-shadow:0 0 10px #f44}
+  .warn{position:absolute;top:96px;left:50%;transform:translateX(-50%);color:#ff6b6b;font-size:12px;letter-spacing:4px;z-index:5;text-shadow:0 0 10px #f00;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .title{position:absolute;bottom:146px;right:20px;font-size:10px;letter-spacing:4px;color:#5a7a90;z-index:5}
+</style></head><body>
+<div class="screen">
+  <canvas id="stars"></canvas>
+  <div class="lane" style="left:33.3%"></div><div class="lane" style="left:66.6%"></div>
+
+  <div class="hud">
+    <div class="panel"><div class="lbl">LIGHT-YEARS</div><div class="big">012,480</div><div class="lbl" style="margin-top:2px">COMBO <span class="wpm">x7</span></div></div>
+    <div class="panel" style="text-align:center"><div class="lbl">SECTOR</div><div class="big" style="font-size:18px">ORION&nbsp;DRIFT · 04</div></div>
+    <div class="panel" style="text-align:right"><div class="lbl">SHIELDS</div><div class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip off"></span></div><div class="lbl" style="margin-top:6px">SPEED <span class="wpm">86 WPM</span></div></div>
+  </div>
+  <div class="warn">▼ INCOMING · CENTER LANE ▼</div>
+
+  <!-- obstacles -->
+  <svg class="obj" style="left:44%;top:150px" width="90" height="80" viewBox="0 0 90 80">
+    <defs><radialGradient id="ast" cx=".35" cy=".35"><stop offset="0" stop-color="#9a8f86"/><stop offset="1" stop-color="#3a302a"/></radialGradient></defs>
+    <path d="M15 30 L30 8 L58 5 L82 25 L85 52 L62 76 L28 72 L6 52Z" fill="url(#ast)" stroke="#ff7a4a" stroke-opacity=".5"/>
+    <circle cx="35" cy="30" r="7" fill="#2b231f"/><circle cx="60" cy="48" r="9" fill="#2b231f"/><circle cx="30" cy="55" r="4" fill="#2b231f"/>
+  </svg>
+  <svg class="obj" style="left:7%;top:140px" width="70" height="60" viewBox="0 0 70 60">
+    <path d="M35 58 L5 15 L20 2 L35 14 L50 2 L65 15Z" fill="#2a0a14" stroke="#ff3b5c" stroke-width="2"/>
+    <circle cx="35" cy="26" r="7" fill="#ff3b5c"><animate attributeName="opacity" values="1;.4;1" dur="1s" repeatCount="indefinite"/></circle>
+    <path d="M27 58 L35 70 L43 58" fill="#ff3b5c" opacity=".6"/>
+  </svg>
+  <svg class="obj" style="left:76%;top:250px" width="50" height="50" viewBox="0 0 50 50">
+    <circle cx="25" cy="25" r="12" fill="#311" stroke="#fc3" stroke-width="2"/>
+    <g stroke="#fc3" stroke-width="3"><line x1="25" y1="2" x2="25" y2="11"/><line x1="25" y1="39" x2="25" y2="48"/><line x1="2" y1="25" x2="11" y2="25"/><line x1="39" y1="25" x2="48" y2="25"/></g>
+    <circle cx="25" cy="25" r="4" fill="#fc3"><animate attributeName="r" values="3;6;3" dur=".8s" repeatCount="indefinite"/></circle>
+  </svg>
+  <svg class="obj" style="left:62%;top:60px" width="40" height="36" viewBox="0 0 40 36"><path d="M5 12 L18 2 L34 6 L38 22 L24 34 L8 28Z" fill="#4a3f38"/></svg>
+
+  <!-- rocket mid-slide from center to left -->
+  <svg class="obj" style="left:19%;top:380px;transform:rotate(-12deg)" width="110" height="150" viewBox="0 0 110 150">
+    <defs>
+      <linearGradient id="hull" x1="0" x2="1"><stop offset="0" stop-color="#8ab"/><stop offset=".5" stop-color="#f4fbff"/><stop offset="1" stop-color="#6a8a9c"/></linearGradient>
+      <radialGradient id="flame" cy=".2"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#6ef"/><stop offset="1" stop-color="#06f" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="55" cy="125" rx="14" ry="26" fill="url(#flame)"><animate attributeName="ry" values="22;30;22" dur=".25s" repeatCount="indefinite"/></ellipse>
+    <path d="M55 5 C70 25 74 55 72 100 L38 100 C36 55 40 25 55 5Z" fill="url(#hull)" stroke="#bdf" stroke-width="1"/>
+    <path d="M38 70 L12 105 L38 98Z M72 70 L98 105 L72 98Z" fill="#3cf" opacity=".85"/>
+    <ellipse cx="55" cy="42" rx="7" ry="12" fill="#0bf" stroke="#cff"/>
+    <rect x="45" y="100" width="20" height="6" rx="2" fill="#567"/>
+  </svg>
+  <!-- slide trail -->
+  <svg class="obj" style="left:28%;top:420px" width="220" height="90" viewBox="0 0 220 90">
+    <defs><linearGradient id="tr" x1="1" x2="0"><stop offset="0" stop-color="#3cf" stop-opacity="0"/><stop offset="1" stop-color="#3cf" stop-opacity=".55"/></linearGradient></defs>
+    <path d="M0 30 Q110 10 220 60" stroke="url(#tr)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M0 48 Q110 30 220 75" stroke="url(#tr)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <!-- word tags per lane -->
+  <div class="tag left" style="left:16.6%;top:340px">◀ <span class="typed">NEB</span><span class="ghost">ULA</span></div>
+  <div class="tag danger" style="left:50%;top:340px">✕ BLOCKED</div>
+  <div class="tag right" style="left:83.3%;top:340px"><span class="ghost">QUASAR</span> ▶</div>
+
+  <div class="title">CONSOLE // TYPE TO STEER</div>
+
+  <!-- typing console -->
+  <div class="console">
+    <div class="panel"><div class="lbl">MISFIRES</div><div class="miss"><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i></div>
+      <div class="lbl" style="margin-top:12px">BAD WORDS</div><div class="miss"><i class="hit"></i><i></i><i></i></div></div>
+    <div class="panel word"><span class="typed">NEB</span><span class="caret"></span><span class="ghost">ULA</span></div>
+    <div class="panel queue"><div class="lbl">NEXT</div><b>◀ COMET</b><br>▶ PULSAR<br>◀ VOID</div>
+  </div>
+</div>
+<script>
+const c=document.getElementById('stars'),r=c.parentElement.getBoundingClientRect();c.width=r.width;c.height=r.height;
+const x=c.getContext('2d');let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+for(let i=0;i<260;i++){const px=rnd()*c.width,py=rnd()*c.height,z=rnd();
+  if(z>.85){x.strokeStyle=`rgba(200,230,255,${z-.5})`;x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-14*z);x.stroke();}
+  x.fillStyle=`rgba(255,255,255,${.3+z*.7})`;x.beginPath();x.arc(px,py,z*1.6,0,7);x.fill();}
+</script>
+</body></html>
