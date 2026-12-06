@@ -1,0 +1,94 @@
+/* Next in Line: all selectors scoped under .nil-root */
+.nil-root .nil-board {
+  width: 100%; max-width: 1080px; padding: 28px 32px;
+  display: flex; flex-direction: column; align-items: center; gap: 34px;
+}
+
+.nil-root .nil-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; max-width: 640px; }
+.nil-root .nil-tier, .nil-root .nil-kind {
+  font: 11px var(--gk-mono); text-transform: uppercase; letter-spacing: .16em; color: var(--gk-sub);
+}
+.nil-root .nil-tier { justify-self: start; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--gk-line); background: var(--gk-raised); }
+.nil-root .nil-tier.t1 { color: var(--gk-good); }
+.nil-root .nil-tier.t2 { color: var(--gk-warn); }
+.nil-root .nil-tier.t3 { color: var(--gk-accent); border-color: color-mix(in srgb, var(--gk-accent) 40%, var(--gk-line)); }
+.nil-root .nil-kind { justify-self: end; }
+
+/* timer ring */
+.nil-root .nil-timer { position: relative; width: 72px; height: 72px; }
+.nil-root .nil-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.nil-root .nil-ring-bg { fill: none; stroke: var(--gk-line); stroke-width: 5; }
+.nil-root .nil-ring { fill: none; stroke: var(--gk-accent); stroke-width: 5; stroke-linecap: round; transition: stroke .3s; }
+.nil-root .nil-timer span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 600 20px var(--gk-mono); font-variant-numeric: tabular-nums; color: var(--gk-text);
+}
+.nil-root .nil-timer-wrap.low .nil-ring { stroke: var(--gk-bad); }
+.nil-root .nil-timer-wrap.low span { color: var(--gk-bad); animation: nil-beat 1s ease-in-out infinite; }
+.nil-root .nil-board.reveal .nil-timer { opacity: .35; transition: opacity .3s; }
+
+/* tiles */
+.nil-root .nil-row { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; }
+.nil-root .nil-tile {
+  min-width: 112px; height: 112px; padding: 0 16px;
+  display: grid; place-items: center;
+  border-radius: 22px; background: var(--gk-raised); border: 1px solid var(--gk-line);
+  box-shadow: 0 10px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+  font: 600 44px var(--gk-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--gk-text);
+  animation: nil-in .42s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.nil-root .nil-tile.lg { font-size: 36px; }
+.nil-root .nil-tile.xl { font-size: 30px; }
+
+.nil-root .nil-q {
+  min-width: 124px; position: relative;
+  color: var(--gk-accent); border: 2px dashed color-mix(in srgb, var(--gk-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--gk-accent) 8%, var(--gk-raised));
+  transition: background .25s, border-color .25s, color .25s, transform .25s;
+}
+.nil-root .nil-q.live { animation: nil-in .42s cubic-bezier(.2,.9,.3,1.2) both, nil-pulse 1.6s ease-in-out .5s infinite; }
+.nil-root .nil-q.typed { border-style: solid; color: var(--gk-text); }
+.nil-root .nil-q.live.typed::after {
+  content: ''; position: absolute; bottom: 22px; left: 50%; width: 26px; height: 3px; margin-left: -13px;
+  border-radius: 2px; background: var(--gk-accent); animation: nil-blink 1s steps(2) infinite;
+}
+.nil-root .nil-q.res-ok {
+  color: #0b0c11; background: var(--gk-good); border: 2px solid var(--gk-good);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gk-good) 18%, transparent), 0 10px 40px color-mix(in srgb, var(--gk-good) 35%, transparent);
+  animation: nil-pop .4s cubic-bezier(.2,.9,.3,1.4) both;
+}
+.nil-root .nil-q.res-bad, .nil-root .nil-q.res-timeout {
+  color: var(--gk-bad); border: 2px solid var(--gk-bad);
+  background: color-mix(in srgb, var(--gk-bad) 12%, var(--gk-raised));
+  animation: nil-shake .42s ease both;
+}
+
+/* caption */
+.nil-root .nil-caption { min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: nil-fade .3s ease both; }
+.nil-root .nil-prompt { font: 12px var(--gk-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--gk-dim); }
+.nil-root .nil-verdict { font-size: 15px; color: var(--gk-sub); }
+.nil-root .nil-verdict b { font-family: var(--gk-mono); color: var(--gk-text); }
+.nil-root .nil-verdict.ok { color: var(--gk-good); font-weight: 600; }
+.nil-root .nil-verdict.ok b { color: var(--gk-good); }
+.nil-root .nil-verdict s { font-family: var(--gk-mono); color: var(--gk-bad); }
+.nil-root .nil-explain {
+  padding: 10px 18px; border-radius: 12px; max-width: 640px;
+  background: var(--gk-raised); border: 1px solid var(--gk-line); border-left: 3px solid var(--gk-accent);
+  font-size: 17px; color: var(--gk-text); letter-spacing: -0.01em;
+}
+
+@keyframes nil-in { from { opacity: 0; transform: translateX(-26px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes nil-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gk-accent) 0%, transparent), 0 10px 28px rgba(0,0,0,.28); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--gk-accent) 16%, transparent), 0 10px 36px color-mix(in srgb, var(--gk-accent) 25%, transparent); }
+}
+@keyframes nil-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes nil-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes nil-blink { 50% { opacity: 0; } }
+@keyframes nil-beat { 50% { transform: scale(1.12); } }
+@keyframes nil-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+  .nil-root .nil-tile { min-width: 84px; height: 84px; font-size: 32px; border-radius: 18px; }
+  .nil-root .nil-tile.lg, .nil-root .nil-tile.xl { font-size: 24px; }
+}
