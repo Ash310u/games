@@ -36,6 +36,13 @@ export const GAMES = [
     tags: ['pattern', 'logic'],
     load: () => import('./next-in-line/index.js'),
   },
+  {
+    slug: 'word-chain',
+    title: 'Word Chain',
+    blurb: 'Every word must start with the last letter of the one before. No repeats, a shrinking timer, longer words score more.',
+    tags: ['typing', 'vocabulary'],
+    load: () => import('./word-chain/index.js'),
+  },
 ];
 
 export function findGame(slug) {
