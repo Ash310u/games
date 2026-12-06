@@ -59,6 +59,9 @@ export function nextCaseId(rank, avoid) {
 }
 
 export const rankOf = (id) => RANKS.find((r) => r.id === id);
+/** A suspect's name as this case's line-up shows it. */
+export const suspectName = (def, id) => def.names?.[id] ?? ALGOS[id].name;
+const namesOf = (def, id) => [suspectName(def, id), ALGOS[id].name, ...ALGOS[id].aliases];
 export const multFor = (c) => rankOf(c.rank).mult;
 export const pointsFor = (c, stars) => stars * 100 * multFor(c);
 
@@ -67,11 +70,15 @@ let fileNo = 0;
 export function openCase(caseId) {
   const def = CASES.find((c) => c.id === caseId);
   const culprit = def.culprits ? def.culprits[Math.floor(Math.random() * def.culprits.length)] : def.culprit;
-  const w = shuffled(ALGOS[culprit].witness).slice(0, 2);
+  // commissioner cases: one true line and one red herring (true as well, but it points at somebody else)
+  const herring = def.witness ? def.witness.herrings[Math.floor(Math.random() * def.witness.herrings.length)] : null;
+  const w = herring
+    ? shuffled([def.witness.truths[Math.floor(Math.random() * def.witness.truths.length)], herring.text])
+    : shuffled(ALGOS[culprit].witness).slice(0, 2);
   fileNo = (fileNo % 89) + 1;
   return {
     def, culprit, seed: Math.floor(Math.random() * 1e9), file: 10 + ((CASES.indexOf(def) * 7 + fileNo) % 90),
-    witness: w, witnessBy: pickWitness(),
+    witness: w, herring, witnessBy: pickWitness(),
     opened: {}, trail: [], experiments: [],
     stars: MAX_STARS, clues: 0, wrong: 0, result: null, accused: [],
   };
@@ -99,11 +106,10 @@ export function suggest(cs, text, struck) {
   if (!q) return [];
   const rows = [];
   for (const id of cs.def.suspects) {
-    const a = ALGOS[id];
-    const names = [a.name, ...a.aliases].map(norm);
+    const names = namesOf(cs.def, id).map(norm);
     const pre = names.some((n) => n.startsWith(q));
     const sub = q.length >= 2 && names.some((n) => n.includes(q));
-    if (pre || sub) rows.push({ id, name: a.name, pre, out: !!struck[id] });
+    if (pre || sub) rows.push({ id, name: suspectName(cs.def, id), pre, out: !!struck[id] });
   }
   rows.sort((x, y) => (x.out - y.out) || (y.pre - x.pre) || x.name.localeCompare(y.name));
   return rows.slice(0, 6);
@@ -112,7 +118,7 @@ export function suggest(cs, text, struck) {
 /** Exact name / alias lookup among this case's suspects. */
 export function resolve(cs, text) {
   const q = norm(text);
-  return cs.def.suspects.find((id) => [ALGOS[id].name, ...ALGOS[id].aliases].some((n) => norm(n) === q)) ?? null;
+  return cs.def.suspects.find((id) => namesOf(cs.def, id).some((n) => norm(n) === q)) ?? null;
 }
 
 export const starsAfterCost = (stars) => Math.max(1, stars - 1);
