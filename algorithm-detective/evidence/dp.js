@@ -106,6 +106,8 @@ const SIZES = [100, 200, 400];
 
 export const WORD_PAIRS = [['kitten', 'sitting'], ['sunday', 'saturday'], ['detect', 'defect'], ['crime', 'grime'], ['motive', 'emotive'], ['alibi', 'alias'], ['clue', 'glued'], ['thief', 'chief'], ['suspect', 'aspect'], ['police', 'polite']];
 
+export const LATE_PAIRS = [['police', 'poliec'], ['forgery', 'forgeyr'], ['ransom', 'ranson'], ['witness', 'witnses'], ['ledger', 'ledgre'], ['motive', 'motiev']];
+
 function outcome(v, n) {
   if (v === null) return 'invalid';
   if (v === 0) return 'zero';
@@ -119,14 +121,17 @@ const STR_EXP = {
   empty: (s) => [s, ''],
   shifted: (s) => [s, `x${s.slice(0, -1)}`],
   scattered: (s) => [s, [...s].map((c, i) => (i % 3 === 2 ? 'x' : c)).join('')],
+  swaps: (s) => [s, s[0] + s[2] + s[1] + s.slice(3, -3) + s[s.length - 2] + s[s.length - 3] + s[s.length - 1]],
 };
 
 export const strDpDomain = {
   id: 'strdp',
   unit: 'table cells + char compares',
 
-  footage(algo, rng) {
-    const [a, b] = WORD_PAIRS[randInt(rng, WORD_PAIRS.length)];
+  footage(algo, rng, opts = {}) {
+    // look-alike cases: pairs whose only difference sits at the very end, so the tables agree until the last cells
+    const pairs = opts.hard ? LATE_PAIRS : WORD_PAIRS;
+    const [a, b] = pairs[randInt(rng, pairs.length)];
     const t = new Tracer({ record: true, maxFrames: 260 });
     const r = algo.run(a, b, t);
     return { kind: 'table', frames: t.frames, rows: ['–', ...a], cols: ['–', ...b], note: `"${a}" vs "${b}" → ${r}` };
@@ -159,6 +164,11 @@ export const strDpDomain = {
     { id: 'empty', label: 'One string empty', desc: '"stakeout" vs ""' },
     { id: 'shifted', label: 'Shifted by one', desc: '"stakeout" vs "xstakeou"' },
     { id: 'scattered', label: 'Every third letter blotted', desc: '"stakeout" vs "stxkexut"' },
+  ],
+
+  /** Offered only by cases that list them (the look-alike desk). */
+  extraExperiments: [
+    { id: 'swaps', label: 'Two neighbour swaps', desc: '"stakeout" vs "satkeuot"' },
   ],
 
   interrogate(algo, id) {
