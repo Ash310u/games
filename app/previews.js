@@ -12,6 +12,7 @@ import ColorClash from '../color-clash/Preview.jsx';
 import KeyMaze from '../key-maze/Preview.jsx';
 
 import SchulteTablePreview from '../schulte-table/Preview.jsx';
+import NBackPreview from '../n-back/Preview.jsx';
 export const PREVIEWS = {
   'warp-type': WarpType,
   'echo-grid': EchoGrid,
@@ -25,4 +26,5 @@ export const PREVIEWS = {
   'color-clash': ColorClash,
   'key-maze': KeyMaze,
   'schulte-table': SchulteTablePreview,
+  'n-back': NBackPreview,
 };

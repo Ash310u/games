@@ -85,6 +85,13 @@ export const GAMES = [
     tags: ['reading', 'focus'],
     load: () => import('./schulte-table/index.js'),
   },
+  {
+    slug: 'n-back',
+    title: 'N-Back',
+    blurb: 'Squares light up one by one. Press when the current one matches the one N steps back. Adapts to you.',
+    tags: ['memory', 'focus'],
+    load: () => import('./n-back/index.js'),
+  },
 ];
 
 export function findGame(slug) {
