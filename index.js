@@ -114,6 +114,13 @@ export const GAMES = [
     load: () => import('./n-back/index.js'),
   },
   {
+    slug: 'bug-hunt',
+    title: 'Bug Hunt',
+    blurb: 'A short snippet with one bug hiding in it. Point to the broken line and learn why it breaks.',
+    tags: ['code', 'logic'],
+    load: () => import('./bug-hunt/index.js'),
+  },
+  {
     slug: 'mental-math',
     title: 'Mental Math Sprint',
     blurb: 'Times tables, percentages, powers of two. No lives, just your personal-best curve and the facts that slow you down.',
