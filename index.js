@@ -93,6 +93,13 @@ export const GAMES = [
     load: () => import('./weak-keys/index.js'),
   },
   {
+    slug: 'code-typing',
+    title: 'Code Typing',
+    blurb: 'Type real code snippets with every bracket, arrow and semicolon that normal typing tests skip.',
+    tags: ['typing', 'code'],
+    load: () => import('./code-typing/index.js'),
+  },
+  {
     slug: 'shortcut-dojo',
     title: 'Shortcut Dojo',
     blurb: 'It names an action, you press the shortcut. Packs for Vim, VS Code and the terminal.',
