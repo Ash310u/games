@@ -302,7 +302,7 @@ const list = [
     ],
   },
   { id: 'naiveSearch', name: 'Naive string search', aliases: ['naive', 'naive search', 'brute force search', 'naive string matching'], domain: 'string', run: T.naiveSearch, cx: cx('n', 'n·m', 'n·m', '1'), witness: ['It tried the pattern at every position, starting over each time.'] },
-  { id: 'horspool', name: 'Boyer–Moore–Horspool', aliases: ['horspool', 'boyer moore', 'boyer-moore', 'boyer moore horspool', 'bmh'], domain: 'string', run: T.horspool, cx: cx('n / m', 'n', 'n·m', 'σ'), witness: ['It checked each window from the right and skipped ahead by big leaps.'] },
+  { id: 'horspool', name: 'Boyer–Moore–Horspool', aliases: ['horspool', 'boyer moore horspool', 'bmh', 'horspool search'], domain: 'string', run: T.horspool, cx: cx('n / m', 'n', 'n·m', 'σ'), witness: ['It checked each window from the right and skipped ahead by big leaps.'] },
 
   // ---------- caches ----------
   {
@@ -331,6 +331,113 @@ const list = [
     witness: ['First come, first served. No exceptions.', 'People joined at the back and left from the front.', 'Push 1, 2, 3 and you got 1, 2, 3 back.'],
   },
   { id: 'priorityQueue', name: 'Priority queue', aliases: ['priority queue', 'heap', 'min heap', 'pq', 'binary heap'], domain: 'ds', run: C.priorityQueueDS, cx: cx('1', 'log n', 'log n', 'n'), witness: ['The smallest always left first, whenever it arrived.'] },
+
+  // ---------- look-alikes (commissioner desk) ----------
+  {
+    id: 'binsertion', name: 'Binary insertion sort', aliases: ['binary insertion', 'binary insertion sort', 'binsertion', 'binary insert sort'], domain: 'sort', run: S.binaryInsertionSort,
+    cx: cx('n log n', 'n²', 'n²', '1', 'yes'),
+    witness: [
+      'It found each newcomer\'s place with a handful of well-aimed looks, then shoved a whole stretch over by one.',
+      'It compared very little and moved a great deal.',
+      'Even on a list that was already in order it still asked its questions before leaving things alone.',
+    ],
+  },
+  {
+    id: 'cocktail', name: 'Cocktail shaker sort', aliases: ['cocktail', 'cocktail sort', 'cocktail shaker', 'shaker sort', 'bidirectional bubble sort', 'shaker'], domain: 'sort', run: S.cocktailSort,
+    cx: cx('n', 'n²', 'n²', '1', 'yes'),
+    witness: [
+      'It swept one way swapping neighbours, then turned round and swept back.',
+      'After each round trip, one more item was home at each end.',
+      'A small value stranded at the far end was carried home in a single sweep.',
+    ],
+  },
+  {
+    id: 'gnome', name: 'Gnome sort', aliases: ['gnome', 'gnome sort', 'gnomesort', 'stupid sort'], domain: 'sort', run: S.gnomeSort,
+    cx: cx('n', 'n²', 'n²', '1', 'yes'),
+    witness: [
+      'It stood at one spot at a time: in order, a step right; out of order, a swap and a step left.',
+      'After dragging an item back, it walked the whole way forward again, re-checking pairs it had just fixed.',
+      'There was no inner loop to speak of, just one position wandering up and down.',
+    ],
+  },
+  {
+    id: 'doubleSelection', name: 'Double selection sort', aliases: ['double selection', 'double selection sort', 'bidirectional selection sort', 'min max selection sort', 'double ended selection sort'], domain: 'sort', run: S.doubleSelectionSort,
+    cx: cx('n²', 'n²', 'n²', '1', 'no'),
+    witness: ['Each round it hunted down both the smallest and the largest of what was left and sent them to opposite ends.'],
+  },
+  {
+    id: 'quickHoare', name: 'Quicksort (Hoare partition)', aliases: ['hoare', 'hoare quicksort', 'quicksort hoare', 'hoare partition', 'hoare quick sort', 'quick sort hoare'], domain: 'sort', run: S.quickSortHoare,
+    cx: cx('n log n', 'n log n', 'n²', 'log n', 'no'),
+    witness: [
+      'It picked one value at random, then closed in from both ends, swapping whatever sat on the wrong side.',
+      'Two fingers walked toward each other and the split was wherever they met.',
+      'A list of identical keys did not rattle it: the fingers met in the middle every time.',
+    ],
+  },
+  {
+    id: 'ternary', name: 'Ternary search', aliases: ['ternary', 'ternary search', 'ternarysearch', 'thirds search'], domain: 'search', run: F.ternarySearch,
+    cx: cx('1', 'log n', 'log n', '1'),
+    witness: [
+      'It marked two spots and kept only one of the three stretches between them.',
+      'It often needed two looks before it could throw anything away.',
+      'Every round, two thirds of what was left went in the bin.',
+    ],
+  },
+  {
+    id: 'fibonacci', name: 'Fibonacci search', aliases: ['fibonacci', 'fibonacci search', 'fib search', 'fibonaccian search'], domain: 'search', run: F.fibonacciSearch,
+    cx: cx('1', 'log n', 'log n', '1'),
+    witness: [
+      'Its strides were 1, 2, 3, 5, 8, 13… played backwards.',
+      'It never divided anything: it found each next spot by adding and subtracting.',
+      'It cut the list unevenly, the bigger piece about 1.6 times the smaller.',
+    ],
+  },
+  {
+    id: 'boyerMoore', name: 'Boyer–Moore', aliases: ['boyer moore', 'boyer-moore', 'bm', 'full boyer moore', 'boyer moore good suffix'], domain: 'string', run: T.boyerMoore,
+    cx: cx('n / m', 'n', 'n·m', 'm + σ'),
+    witness: [
+      'It read each window backwards and kept two rule books for how far to leap.',
+      'When the tail of the window matched, it remembered that tail and jumped to where it could occur again.',
+      'On a mismatch it took whichever of its two rules promised the longer jump.',
+    ],
+  },
+  {
+    id: 'zalgo', name: 'Z-algorithm', aliases: ['z', 'z algorithm', 'z-algorithm', 'zalgorithm', 'z function', 'z array', 'gusfield'], domain: 'string', run: T.zSearch,
+    cx: cx('n + m', 'n + m', 'n + m', 'n + m'),
+    witness: [
+      'It glued the phrase to the front of the note and measured, at every position, how much of the beginning repeats there.',
+      'Inside a stretch it had already matched, it copied old answers instead of looking again.',
+      'It kept one number for every position of everything it read.',
+    ],
+  },
+  {
+    id: 'clock', name: 'CLOCK (second chance)', aliases: ['clock', 'second chance', 'second-chance', 'clock cache', 'clock algorithm'], domain: 'cache', run: C.clockCache,
+    cx: cx('1', '1', 'k', 'k'),
+    witness: [
+      'It kept one little mark per slot: used since the last sweep, or not.',
+      'A hand went round the slots; a marked item lost its mark and was spared, the first unmarked one was thrown out.',
+      'It never kept track of who was used before whom, only of who had been used at all.',
+    ],
+  },
+  {
+    id: 'lifo', name: 'LIFO cache', aliases: ['lifo', 'last in first out', 'lifo cache', 'stack cache'], domain: 'cache', run: C.lifoCache,
+    cx: cx('1', '1', '1', 'k'),
+    witness: ['It threw out whoever had been let in last, used or not.'],
+  },
+  {
+    id: 'damerau', name: 'Damerau–Levenshtein distance', aliases: ['damerau', 'damerau levenshtein', 'damerau-levenshtein', 'optimal string alignment', 'osa', 'osa distance', 'damerau distance'], domain: 'strdp', run: D.damerau,
+    cx: cx('n·m', 'n·m', 'n·m', 'n·m'),
+    witness: [
+      'Two neighbouring letters written the wrong way round counted as a single slip.',
+      'Now and then a cell reached two rows up and two columns back.',
+      'It knew four kinds of slip, not three.',
+    ],
+  },
+  {
+    id: 'indel', name: 'Indel distance', aliases: ['indel', 'indel distance', 'insert delete distance', 'lcs distance'], domain: 'strdp', run: D.indelDistance,
+    cx: cx('n·m', 'n·m', 'n·m', 'n·m'),
+    witness: ['It could add a letter or drop a letter, but never change one into another.'],
+  },
 ];
 
 export const ALGOS = Object.fromEntries(list.map((a) => [a.id, a]));
