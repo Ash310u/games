@@ -1,5 +1,4 @@
-import { ALGOS } from '../algos/registry.js';
-import { KINDS, KIND_LABEL } from '../logic.js';
+import { KINDS, KIND_LABEL, suspectName } from '../logic.js';
 
 const Lock = () => (
   <svg className="ad-lock" viewBox="0 0 12 14" aria-hidden="true">
@@ -32,7 +31,7 @@ export default function CaseFile({ cs, struck, onOpen, stamp }) {
         <div className="ad-folder-h">LINE-UP <span>{cs.def.suspects.filter((s) => !struck[s]).length} standing</span></div>
         <ul className="ad-lineup">
           {cs.def.suspects.map((s) => (
-            <li key={s} className={`${struck[s] ? 'out' : ''}${cs.accused.includes(s) ? ' accused' : ''}`}>{ALGOS[s].name}</li>
+            <li key={s} className={`${struck[s] ? 'out' : ''}${cs.accused.includes(s) ? ' accused' : ''}`}>{suspectName(cs.def, s)}</li>
           ))}
         </ul>
       </div>

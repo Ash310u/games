@@ -40,7 +40,7 @@ function useSize(ref) {
   return size;
 }
 
-export default function Pinboard({ cs, domain, zoom, chooser, footRef, onOpen, onPick }) {
+export default function Pinboard({ cs, experiments, zoom, chooser, footRef, onOpen, onPick }) {
   const order = cs.trail.map((s) => s.kind).filter((k, i, a) => a.indexOf(k) === i);
   const ref = useRef(null);
   const size = useSize(ref);
@@ -64,7 +64,7 @@ export default function Pinboard({ cs, domain, zoom, chooser, footRef, onOpen, o
             <span className="ad-pin" />
             <div className="ad-note-head"><span>{i + 1} · {KIND_LABEL[k]}</span>{k === 'footage' && <em>cam {(cs.file % 7) + 2}</em>}</div>
             <FitBody dep={`${e.pending}-${zoom === k}-${k === 'interrogation' ? cs.experiments.length : ''}`} base={zoom === k ? 15 : 12}>
-              {e.pending ? <div className="ad-developing">developing…</div> : <NoteBody kind={k} e={e} cs={cs} domain={domain} footRef={footRef} big={zoom === k} />}
+              {e.pending ? <div className="ad-developing">developing…</div> : <NoteBody kind={k} e={e} cs={cs} experiments={experiments} footRef={footRef} big={zoom === k} />}
             </FitBody>
           </div>
         );
@@ -76,7 +76,7 @@ export default function Pinboard({ cs, domain, zoom, chooser, footRef, onOpen, o
           <div className="ad-chooser-card">
             <div className="ad-chooser-head">INTERROGATION · choose an experiment</div>
             <div className="ad-chooser-sub">{cs.experiments.length ? 'another experiment costs another ★' : 'costs one ★ — the suspect runs it on a fresh input'}</div>
-            {domain.experiments.map((x, i) => {
+            {experiments.map((x, i) => {
               const done = cs.experiments.some((r) => r.id === x.id);
               return (
                 <button key={x.id} className={`ad-chooser-row${done ? ' done' : ''}`} onClick={() => onPick(i)}>
@@ -111,14 +111,14 @@ function FitBody({ dep, base, children }) {
   return <div className="ad-note-body" ref={ref}>{children}</div>;
 }
 
-function NoteBody({ kind, e, cs, domain, footRef, big }) {
+function NoteBody({ kind, e, cs, experiments, footRef, big }) {
   switch (kind) {
-    case 'witness': return <WitnessNote lines={cs.witness} by={cs.witnessBy} />;
+    case 'witness': return <WitnessNote lines={cs.witness} by={cs.witnessBy} shaky={!!cs.herring} />;
     case 'footage': return <Footage ref={footRef} data={e.data} big={big} />;
     case 'timing': return <TimingNote lab={e.data} />;
     case 'memory': return <MemoryNote mem={e.data} />;
     case 'fingerprints': return <FingerprintsNote fps={e.data} />;
-    case 'interrogation': return <InterrogationNote runs={cs.experiments} experiments={domain.experiments} />;
+    case 'interrogation': return <InterrogationNote runs={cs.experiments} experiments={experiments} />;
     default: return null;
   }
 }

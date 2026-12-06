@@ -2,11 +2,12 @@ import { GROWTH, fmt } from '../engine/classify.js';
 
 /** Paper-note bodies for each kind of evidence (footage has its own player). */
 
-export function WitnessNote({ lines, by }) {
+export function WitnessNote({ lines, by, shaky }) {
   return (
     <div className="ad-n-witness">
       {lines.map((l, i) => <p key={i}>“{l}”</p>)}
       <div className="ad-n-sign">— {by}</div>
+      {shaky && <div className="ad-n-shaky" title="Both lines are true of the culprit, but one of them fits another suspect just as well.">witness reliability: <b>shaky</b><span>both lines are true; one fits someone else just as well</span></div>}
     </div>
   );
 }
@@ -50,7 +51,12 @@ export function memoryVerdict(m) {
   const unit = m.sizeLabel.split(' (')[0];
   const max = m.rows[m.rows.length - 1].peak;
   let space;
-  if (m.space === '1') space = max === 0 ? 'worked in place: no extra cells at all' : `a fixed ${fmt(max)} extra cells, however many ${unit}`;
+  const min = m.rows[0].peak;
+  if (m.space === '1') {
+    space = max === 0 ? 'worked in place: no extra cells at all'
+      : min === max ? `a fixed ${fmt(max)} extra cells, however many ${unit}`
+        : `${fmt(min)} to ${fmt(max)} extra cells: the ${unit} barely moves it`;
+  }
   else if (m.space === 'n2') space = `a table that grows with ${sym}²`;
   else {
     const s = m.fit.slope, b = Math.round(m.fit.base);
