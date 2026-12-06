@@ -88,3 +88,13 @@ typing-core/      shared typing engine + UI, reused by every typing game
 2. Add an entry to `GAMES` in `index.js`, an accent colour in `app/meta.js`,
    and a `Preview.jsx` for its card (registered in `app/previews.js`).
 3. Scope the game's CSS under its own class prefix.
+
+## License
+
+[MIT](LICENSE) © 2026 [ash310u](https://github.com/ash310u). Use it, fork it, learn from it;
+just keep the copyright notice.
+
+Third-party pieces keep their own licenses: the Press Start 2P, VT323, Inter,
+Geist Mono, Patrick Hand, Permanent Marker and Silkscreen fonts are under the
+SIL Open Font License, and the Word Chain dictionary
+(`an-array-of-english-words`) is MIT.
