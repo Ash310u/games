@@ -26,7 +26,8 @@
 /* the two panes */
 .ds-root .ds-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; animation: ds-in .32s cubic-bezier(.2,.9,.3,1.15) both; }
 .ds-root .ds-pane {
-  min-width: 0; border-radius: 14px; overflow: hidden;
+  /* grow with the longest line; the game frame scales down to fit instead of cutting code off */
+  min-width: max-content; border-radius: 14px; overflow: hidden;
   background: color-mix(in srgb, var(--gk-bg) 70%, var(--gk-panel));
   border: 1px solid var(--gk-line);
   box-shadow: 0 18px 50px rgba(0,0,0,.28);
