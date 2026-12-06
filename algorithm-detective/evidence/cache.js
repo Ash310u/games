@@ -22,8 +22,9 @@ export const cacheDomain = {
   id: 'cache',
   unit: 'lookups + bookkeeping',
 
-  footage(algo, rng) {
-    const base = ['ABCADEABFACB', 'ABCABDAEBCAD', 'ABACDABEACBD', 'AABCDAEBACDB'][randInt(rng, 4)];
+  footage(algo, rng, opts = {}) {
+    // look-alike cases: no early hits, so the first evictions look the same for several policies
+    const base = (opts.hard ? ['ABCDEBAFBCAD', 'ABCDBEAFCBAE', 'ABCDEAFBGABC', 'ABCDCEBFABCD'] : ['ABCADEABFACB', 'ABCABDAEBCAD', 'ABACDABEACBD', 'AABCDAEBACDB'])[randInt(rng, 4)];
     const t = new Tracer({ record: true });
     algo.run(L(base), 3, t);
     return { kind: 'cache', frames: t.frames, k: 3, note: '3 slots · 12 requests' };
@@ -65,8 +66,18 @@ export const cacheDomain = {
     { id: 'regular', label: 'A regular among strangers', desc: 'A, stranger, A, stranger… (2 slots)' },
   ],
 
+  /** Offered only by cases that list them (the look-alike desk). */
+  extraExperiments: [
+    { id: 'order', label: 'Load A B C D, use them D C B A, ask for E', desc: '4 slots, everyone used once more: who goes?' },
+  ],
+
   interrogate(algo, id) {
     return memo(`${algo.id}:x:${id}`, () => {
+      if (id === 'order') {
+        const r = algo.run(L('ABCDDCBAE'), 4, new Tracer());
+        const cls = String.fromCharCode(65 + r.evictions[0]);
+        return { custom: [['requests', 'A B C D D C B A E'], ['slots', '4'], ['evicted for E', cls]], cls, verdict: `evicted ${cls} to make room for E` };
+      }
       const reqs = EXP[id]();
       const r = algo.run(reqs, id === 'regular' ? 2 : K, new Tracer());
       const rate = r.hits / reqs.length;
