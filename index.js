@@ -79,6 +79,13 @@ export const GAMES = [
     load: () => import('./key-maze/index.js'),
   },
   {
+    slug: 'deck-memory',
+    title: 'Deck Memory',
+    blurb: 'Cards are dealt face up, then flip over. Recall them in order by typing rank and suit, from 5 cards up to a full deck.',
+    tags: ['memory', 'cards'],
+    load: () => import('./deck-memory/index.js'),
+  },
+  {
     slug: 'speed-read',
     title: 'Speed Read',
     blurb: 'Read at 100 to 1000 words per minute, one flash at a time, then see how much you actually took in.',
