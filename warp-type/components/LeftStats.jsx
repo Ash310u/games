@@ -1,4 +1,5 @@
-import { liveStats, STAGES } from '../useTypingTest.js';
+import { liveStats } from '../../typing-core/index.js';
+import { STAGES } from '../useWarpGame.js';
 
 export default function LeftStats({ st, cfg }) {
   const s = liveStats(st, performance.now());
