@@ -22,6 +22,7 @@ export default function GameCard({ game, index }) {
   const [ref, onScreen] = useOnScreen();
   return (
     <a ref={ref} className="gc" href={`/games/${game.slug}`} style={{ '--accent': accent }} data-game={game.slug}>
+      <span className="gc-tape" aria-hidden="true" />
       <div className="gc-preview" data-preview={game.slug} aria-hidden="true">
         {Preview && <Preview active={onScreen} />}
         <span className="gc-num">{String(index + 1).padStart(2, '0')}</span>
@@ -34,7 +35,7 @@ export default function GameCard({ game, index }) {
         <p>{game.blurb}</p>
         <div className="gc-foot">
           <div className="gc-tags">{game.tags.map((t) => <span key={t}>{t}</span>)}</div>
-          <span className="gc-play">Play →</span>
+          <span className="gc-play">PLAY ▶</span>
         </div>
       </div>
     </a>
