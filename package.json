@@ -2,6 +2,12 @@
   "name": "games",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "ash310u (https://github.com/ash310u)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ash310u/games.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
