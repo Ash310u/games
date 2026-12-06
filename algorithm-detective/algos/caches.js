@@ -146,3 +146,44 @@ export function priorityQueueDS(ops, t) {
     view: () => [...h].sort((a, b) => a - b),
   });
 }
+
+// ---------------------------------------------------------------- look-alikes
+
+/**
+ * CLOCK (second chance): slots sit in a ring with a "used" bit each. A hit
+ * sets the bit. To evict, the hand sweeps: a set bit is cleared and spared,
+ * the first clear bit is the victim. Newcomers start with the bit clear.
+ */
+export function clockCache(reqs, k, t) {
+  const ring = []; // keys in ring order
+  const used = new Map();
+  let hand = 0, freed = -1;
+  return cacheRun(reqs, k, t, {
+    touch(x) { used.set(x, 1); t.op('update'); },
+    add(x) {
+      if (freed >= 0) { ring[freed] = x; hand = (freed + 1) % k; freed = -1; } else ring.push(x);
+      used.set(x, 0); t.op('update');
+    },
+    remove(x) { used.delete(x); },
+    victim() {
+      for (;;) {
+        const x = ring[hand];
+        t.op('scan');
+        if (used.get(x)) { used.set(x, 0); hand = (hand + 1) % k; } else { freed = hand; return x; }
+      }
+    },
+    meta(x) { return `${used.get(x) ? 'used' : ''}${ring[hand % Math.max(1, ring.length)] === x ? ' ◄' : ''}`.trim(); },
+  });
+}
+
+/** LIFO: evict the most recently *loaded* item, however often anything is used. */
+export function lifoCache(reqs, k, t) {
+  const st = [];
+  return cacheRun(reqs, k, t, {
+    touch() {},
+    add(x) { st.push(x); t.op('update'); },
+    remove(x) { st.splice(st.indexOf(x), 1); },
+    victim() { return st[st.length - 1]; },
+    meta(x) { return st[st.length - 1] === x ? 'last in' : ''; },
+  });
+}
