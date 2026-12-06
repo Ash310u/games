@@ -11,6 +11,7 @@ import MirrorType from '../mirror-type/Preview.jsx';
 import ColorClash from '../color-clash/Preview.jsx';
 import KeyMaze from '../key-maze/Preview.jsx';
 
+import SchulteTablePreview from '../schulte-table/Preview.jsx';
 export const PREVIEWS = {
   'warp-type': WarpType,
   'echo-grid': EchoGrid,
@@ -23,4 +24,5 @@ export const PREVIEWS = {
   'mirror-type': MirrorType,
   'color-clash': ColorClash,
   'key-maze': KeyMaze,
+  'schulte-table': SchulteTablePreview,
 };

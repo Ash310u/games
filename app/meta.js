@@ -11,6 +11,7 @@ export const META = {
   'mirror-type': { accent: '#60a5fa', round: '30–60 s' },
   'color-clash': { accent: '#ef4444', round: '60 s' },
   'key-maze': { accent: '#facc15', round: '2–3 min' },
+  'schulte-table': { accent: '#a3e635', round: '~1 min' },
 };
 
 export const GITHUB_PROFILE = 'https://github.com/ash310u';

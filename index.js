@@ -78,6 +78,13 @@ export const GAMES = [
     tags: ['pathfinding', 'keyboard'],
     load: () => import('./key-maze/index.js'),
   },
+  {
+    slug: 'schulte-table',
+    title: 'Schulte Table',
+    blurb: 'Find 1 to 25 in order while your eyes stay on the centre. Trains the wide vision that fast reading needs.',
+    tags: ['reading', 'focus'],
+    load: () => import('./schulte-table/index.js'),
+  },
 ];
 
 export function findGame(slug) {
