@@ -11,6 +11,7 @@ import MirrorType from '../mirror-type/Preview.jsx';
 import ColorClash from '../color-clash/Preview.jsx';
 import KeyMaze from '../key-maze/Preview.jsx';
 
+import SpeedReadPreview from '../speed-read/Preview.jsx';
 import SchulteTablePreview from '../schulte-table/Preview.jsx';
 import WeakKeysPreview from '../weak-keys/Preview.jsx';
 import CodeTypingPreview from '../code-typing/Preview.jsx';
@@ -33,6 +34,7 @@ export const PREVIEWS = {
   'mirror-type': MirrorType,
   'color-clash': ColorClash,
   'key-maze': KeyMaze,
+  'speed-read': SpeedReadPreview,
   'schulte-table': SchulteTablePreview,
   'weak-keys': WeakKeysPreview,
   'code-typing': CodeTypingPreview,

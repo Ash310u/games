@@ -79,6 +79,13 @@ export const GAMES = [
     load: () => import('./key-maze/index.js'),
   },
   {
+    slug: 'speed-read',
+    title: 'Speed Read',
+    blurb: 'Read at 100 to 1000 words per minute, one flash at a time, then see how much you actually took in.',
+    tags: ['reading', 'practice'],
+    load: () => import('./speed-read/index.js'),
+  },
+  {
     slug: 'schulte-table',
     title: 'Schulte Table',
     blurb: 'Find 1 to 25 in order while your eyes stay on the centre. Trains the wide vision that fast reading needs.',

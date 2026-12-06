@@ -11,6 +11,7 @@ export const META = {
   'mirror-type': { accent: '#60a5fa', round: '30–60 s' },
   'color-clash': { accent: '#ef4444', round: '60 s' },
   'key-maze': { accent: '#facc15', round: '2–3 min' },
+  'speed-read': { accent: '#fb923c', round: '~2 min' },
   'schulte-table': { accent: '#a3e635', round: '~1 min' },
   'weak-keys': { accent: '#f472b6', round: '~1 min' },
   'code-typing': { accent: '#38bdf8', round: '~1 min' },
