@@ -2,7 +2,7 @@
 .nb-root { --nb-board: min(400px, calc(100vh - 340px), 60vw); --nb-hit: var(--gk-good); --nb-fa: var(--gk-bad); --nb-miss: var(--gk-warn); }
 
 .nb-root .nb-overlay-wide { display: contents; }
-.nb-root .nb-overlay-wide .gk-card { width: min(720px, 100%); max-height: 100%; overflow: auto; }
+.nb-root .nb-overlay-wide .gk-card { width: min(720px, 100%); }
 
 /* ---------- play area ---------- */
 .nb-root .nb-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 24px 0; }

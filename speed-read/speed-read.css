@@ -8,7 +8,7 @@
 }
 .sr-root .sr-label span { text-transform: none; letter-spacing: 0; color: var(--gk-dim); display: inline-flex; align-items: center; gap: 3px; }
 .sr-root .sr-label kbd { font-size: 10px; padding: 0 5px; }
-.sr-root .sr-overlay { overflow: auto; }
+.sr-root .sr-overlay { overflow: visible; }
 .sr-root .sr-card {
   position: relative;
   display: grid; gap: 28px; padding: 26px 28px; border-radius: 18px;

@@ -45,7 +45,7 @@
 
 /* code window */
 .bh-root .bh-code {
-  align-self: center;
+  align-self: center; min-width: max-content;
   border-radius: 14px; background: var(--bh-code-bg); border: 1px solid var(--gk-line);
   box-shadow: 0 18px 50px rgba(0,0,0,.35);
   overflow: hidden;
@@ -66,7 +66,8 @@
 .bh-root .bh-pips i { width: 6px; height: 12px; border-radius: 2px; background: var(--gk-line); }
 .bh-root .bh-pips i.on { background: var(--gk-accent); }
 
-.bh-root .bh-lines { padding: 10px 0; overflow-x: auto; }
+/* no inner scroll: the code window grows with its longest line and the game frame scales to fit */
+.bh-root .bh-lines { padding: 10px 0; }
 .bh-root .bh-line {
   position: relative; display: flex; align-items: center; min-height: 34px; padding-right: 16px;
   cursor: pointer; transition: background .15s, opacity .3s;
