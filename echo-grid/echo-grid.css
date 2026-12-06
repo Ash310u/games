@@ -1,0 +1,105 @@
+/* Echo Grid: all selectors scoped under .eg-root */
+.eg-root { --eg-board: min(500px, calc(100vh - 330px), 86vw); }
+
+.eg-root .eg-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 0; }
+
+/* ---------- phase bar ---------- */
+.eg-root .eg-phase { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; }
+.eg-root .eg-phase-label { font-size: 26px; font-weight: 680; letter-spacing: -0.02em; color: var(--gk-sub); animation: eg-label-in .28s ease-out; }
+.eg-root .eg-phase.is-watch .eg-phase-label { color: var(--gk-text); }
+.eg-root .eg-phase.is-turn .eg-phase-label { color: var(--gk-accent); }
+.eg-root .eg-phase.is-good .eg-phase-label { color: var(--gk-good); }
+.eg-root .eg-phase.is-bad .eg-phase-label { color: var(--gk-bad); }
+@keyframes eg-label-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.eg-root .eg-progress { display: flex; align-items: center; gap: 12px; }
+.eg-root .eg-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 380px; }
+.eg-root .eg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gk-line); transition: background .15s, box-shadow .15s, transform .15s; }
+.eg-root .eg-dot.on { background: var(--gk-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--gk-accent) 70%, transparent); transform: scale(1.1); }
+.eg-root .eg-dot.miss { background: var(--gk-bad); box-shadow: 0 0 8px var(--gk-bad); }
+.eg-root .eg-phase.is-watch .eg-dot.on { background: var(--gk-sub); box-shadow: none; }
+.eg-root .eg-count { font: 12px var(--gk-mono); color: var(--gk-sub); min-width: 52px; font-variant-numeric: tabular-nums; }
+
+/* ---------- board ---------- */
+.eg-root .eg-board {
+  width: var(--eg-board); height: var(--eg-board);
+  padding: 14px; border-radius: 22px;
+  background: color-mix(in srgb, var(--gk-bg) 60%, var(--gk-panel));
+  border: 1px solid var(--gk-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 20px 60px rgba(0,0,0,.35);
+  transition: border-color .25s, box-shadow .25s;
+}
+.eg-root .eg-board.is-input { border-color: color-mix(in srgb, var(--gk-accent) 35%, var(--gk-line)); }
+.eg-root .eg-board.is-success { animation: eg-pulse .7s ease-out; border-color: var(--gk-good); }
+.eg-root .eg-board.is-fail { animation: eg-shake .45s ease-in-out; border-color: var(--gk-bad); box-shadow: 0 0 0 1px var(--gk-bad), 0 0 50px color-mix(in srgb, var(--gk-bad) 30%, transparent); }
+@keyframes eg-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gk-good) 60%, transparent); transform: scale(1); }
+  30% { transform: scale(1.015); }
+  100% { box-shadow: 0 0 0 26px transparent; transform: scale(1); }
+}
+@keyframes eg-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-10px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
+}
+
+.eg-root .eg-grid {
+  width: 100%; height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--eg-n), 1fr);
+  grid-template-rows: repeat(var(--eg-n), 1fr);
+  gap: calc(36px / var(--eg-n) + 4px);
+}
+
+.eg-root .eg-tile {
+  position: relative; padding: 0; margin: 0;
+  border-radius: calc(54px / var(--eg-n) + 4px);
+  border: 1px solid var(--gk-line);
+  background: linear-gradient(160deg, var(--gk-raised), color-mix(in srgb, var(--gk-raised) 70%, var(--gk-bg)));
+  cursor: pointer; outline: none;
+  transition: background .18s ease-out, box-shadow .22s ease-out, transform .12s ease-out, border-color .18s;
+  animation: eg-tile-in .38s cubic-bezier(.2, .9, .3, 1.25) both;
+}
+.eg-root .eg-tile:hover { border-color: color-mix(in srgb, var(--gk-accent) 30%, var(--gk-line)); }
+@keyframes eg-tile-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+
+.eg-root .eg-tile.is-lit {
+  background: radial-gradient(circle at 50% 40%, #e6fffb, var(--gk-accent) 55%, color-mix(in srgb, var(--gk-accent) 70%, #0f766e));
+  border-color: var(--gk-accent);
+  box-shadow: 0 0 calc(80px / var(--eg-n) + 10px) color-mix(in srgb, var(--gk-accent) 75%, transparent),
+              0 0 4px var(--gk-accent) inset;
+  transform: scale(1.04);
+  transition-duration: .06s;
+}
+.eg-root .eg-tile.is-press { transform: scale(.95); }
+.eg-root .eg-tile.is-hint {
+  background: radial-gradient(circle at 50% 40%, #e6fffb, var(--gk-accent) 60%);
+  animation: eg-hint .45s ease-in-out 3 alternate;
+}
+@keyframes eg-hint { from { opacity: 1; } to { opacity: .35; } }
+
+.eg-root .eg-tile.is-cursor {
+  border-color: var(--gk-accent);
+  box-shadow: 0 0 0 2px var(--gk-accent), 0 0 18px color-mix(in srgb, var(--gk-accent) 35%, transparent);
+}
+/* Inner ring keeps the cursor visible even while the tile glows. */
+.eg-root .eg-tile.is-cursor::after {
+  content: ''; position: absolute; inset: 5px; border-radius: inherit;
+  border: 2px solid color-mix(in srgb, var(--gk-text) 75%, transparent); pointer-events: none;
+}
+.eg-root .eg-tile.is-cursor.is-lit::after { border-color: #042f2e; }
+
+.eg-root .eg-key {
+  position: absolute; top: 8px; left: 11px;
+  font: 600 13px var(--gk-mono); text-transform: uppercase;
+  color: var(--gk-dim); pointer-events: none;
+  transition: color .15s;
+}
+.eg-root .eg-board.is-input .eg-key { color: var(--gk-sub); }
+.eg-root .eg-tile.is-lit .eg-key { color: color-mix(in srgb, #042f2e 70%, transparent); }
+
+/* ---------- lives ---------- */
+.eg-root .eg-hearts { display: inline-flex; gap: 5px; vertical-align: middle; }
+.eg-root .eg-hearts i { width: 10px; height: 10px; border-radius: 50%; background: var(--gk-line); transition: background .2s, box-shadow .2s; }
+.eg-root .eg-hearts i.on { background: var(--gk-accent); box-shadow: 0 0 6px color-mix(in srgb, var(--gk-accent) 60%, transparent); }
+.eg-root .gk-stat.bad .eg-hearts i.on { background: var(--gk-bad); box-shadow: 0 0 6px var(--gk-bad); }
