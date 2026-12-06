@@ -157,3 +157,39 @@ export function hashSetPairs(a, target, t) {
   }
   return null;
 }
+
+// ---------------------------------------------------------------- look-alikes (appended below the pair finders)
+
+/** Ternary search: two probes cut the range into thirds; keep the third that can still hold x. */
+export function ternarySearch(a, x, t) {
+  let lo = 0, hi = a.length - 1;
+  const probe = prober(t, a, () => ({ range: [lo, hi] }));
+  while (lo <= hi) {
+    const third = Math.floor((hi - lo) / 3);
+    const m1 = lo + third, m2 = hi - third;
+    const v1 = probe(m1, `one third into [${lo}..${hi}]: ${a[m1]}`);
+    if (v1 === x) return m1;
+    if (x < v1) { hi = m1 - 1; continue; }
+    const v2 = probe(m2, `two thirds into [${lo}..${hi}]: ${a[m2]}`);
+    if (v2 === x) return m2;
+    if (x > v2) lo = m2 + 1; else { lo = m1 + 1; hi = m2 - 1; }
+  }
+  return -1;
+}
+
+/** Fibonacci search: probe offsets are Fibonacci numbers, so the range shrinks by the golden ratio using only + and −. */
+export function fibonacciSearch(a, x, t) {
+  const n = a.length;
+  let f2 = 0, f1 = 1, f = 1; // F(k−2), F(k−1), F(k)
+  while (f < n) { f2 = f1; f1 = f; f = f1 + f2; }
+  let offset = -1;
+  const probe = prober(t, a, () => ({ range: [offset + 1, Math.min(offset + f, n - 1)] }));
+  while (f > 1) {
+    const i = Math.min(offset + f2, n - 1);
+    const v = probe(i, `step ${f2} past slot ${offset}: ${a[i]}`);
+    if (v === x) return i;
+    if (v < x) { f = f1; f1 = f2; f2 = f - f1; offset = i; } else { f = f2; f1 -= f2; f2 = f - f1; }
+  }
+  if (f1 && offset + 1 < n && probe(offset + 1, `last candidate: ${a[offset + 1]}`) === x) return offset + 1;
+  return -1;
+}
