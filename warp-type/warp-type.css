@@ -1,0 +1,110 @@
+/* Warp Type — everything is scoped under .wt-root so it can live inside the portfolio. */
+.wt-root {
+  --bg: #0a0a15;
+  --panel: #12122a;
+  --line: #1d2b53;
+  --main: #ffec27;
+  --accent: #29adff;
+  --sub: #5f574f;
+  --sub2: #83769c;
+  --text: #fff1e8;
+  --err: #ff004d;
+  --extra: #7e2553;
+  --pixel: 'Press Start 2P', monospace;
+  --mono: 'VT323', monospace;
+
+  /* theme for the shared typing UI */
+  --tc-text: var(--text); --tc-sub: var(--sub); --tc-err: var(--err); --tc-extra: var(--extra);
+  --tc-caret: var(--main); --tc-grid: var(--line); --tc-font: var(--mono); --tc-size: 46px;
+
+  min-height: 100vh;
+  padding: 22px max(28px, calc((100% - 1480px) / 2)) 120px;
+  display: flex; flex-direction: column; gap: 22px;
+  background: var(--bg);
+  background-image: radial-gradient(#1d2b53 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: var(--pixel);
+  -webkit-font-smoothing: none;
+}
+.wt-root *, .wt-root *::before, .wt-root *::after { box-sizing: border-box; }
+.wt-root button { font: inherit; }
+.wt-root .pbox {
+  box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line);
+}
+.wt-root .fade { transition: opacity .25s; }
+.wt-root.focus .fade { opacity: 0; pointer-events: none; }
+
+.wt-root header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.wt-root .logo { font-size: 20px; color: var(--main); text-shadow: 3px 3px 0 var(--extra); letter-spacing: 1px; }
+.wt-root .logo small { display: block; margin-top: 8px; font-size: 8px; color: var(--sub2); text-shadow: none; }
+.wt-root .logo .back { display: block; margin-bottom: 12px; font-size: 8px; color: var(--sub2); text-shadow: none; text-decoration: none; }
+.wt-root .logo .back:hover { color: var(--text); }
+.wt-root .legend-top { font-size: 8px; color: var(--sub); }
+
+/* stats panel | game + typing line */
+.wt-root .stage { display: grid; grid-template-columns: 210px 1fr; gap: 26px; align-items: start; }
+.wt-root .play { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.wt-root .game { background: #000; line-height: 0; }
+.wt-root .game canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+.wt-root .side { background: var(--panel); padding: 20px 18px; display: flex; flex-direction: column; }
+.wt-root .side .big { font-size: 46px; color: var(--main); text-shadow: 4px 4px 0 var(--extra); line-height: 1; margin: 4px 0 22px; }
+.wt-root .side .mid { font-size: 18px; margin-top: 4px; }
+.wt-root .lbl { font-size: 8px; color: var(--sub2); }
+.wt-root .rows { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; padding: 14px 0; border-top: 4px solid var(--line); border-bottom: 4px solid var(--line); }
+.wt-root .srow { display: flex; justify-content: space-between; align-items: baseline; }
+.wt-root .srow .val { font-size: 12px; }
+.wt-root .bad { color: var(--err); }
+.wt-root .val.hot { color: #ffa300; }
+.wt-root .timer .sub { font-size: 9px; color: var(--sub2); margin-left: 4px; }
+.wt-root .stages { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+.wt-root .stages span { font-size: 7px; padding: 4px; background: var(--line); color: var(--sub2); }
+.wt-root .stages .done { background: #008751; color: var(--text); }
+.wt-root .stages .now { background: var(--main); color: #000; animation: wt-blink 1s steps(1) infinite; }
+.wt-root .tc-focus-msg { font-family: var(--pixel); }
+@keyframes wt-blink { 50% { opacity: 0; } }
+
+/* floating options dock */
+.wt-root .dock-wrap { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; pointer-events: none; z-index: 10; }
+.wt-root .dock { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  background: rgba(18, 18, 42, .94); padding: 8px 6px; max-width: calc(100vw - 40px);
+  filter: drop-shadow(0 8px 0 rgba(0,0,0,.5)); }
+.wt-root .dock .grp { display: flex; align-items: center; gap: 2px; padding: 0 10px; }
+.wt-root .dock .grp + .grp { border-left: 4px solid var(--line); }
+.wt-root .dock button { background: none; border: 0; color: var(--sub2); font-size: 9px; padding: 7px 6px; cursor: pointer; }
+.wt-root .dock button:hover { color: var(--text); }
+.wt-root .dock button.on { color: var(--main); }
+.wt-root .dock .glbl { font-size: 8px; color: var(--sub); padding: 0 4px; }
+.wt-root .dock .keys { gap: 14px; font-size: 8px; color: var(--sub2); }
+.wt-root kbd { font-family: var(--pixel); background: var(--line); color: var(--text); padding: 3px 6px; font-size: 8px; }
+
+/* results */
+.wt-root .results { display: flex; flex-direction: column; gap: 24px; }
+.wt-root .reason { font-size: 11px; color: var(--accent); }
+.wt-root .reason.destroyed { color: var(--err); }
+.wt-root .reason.complete, .wt-root .reason .best { color: var(--main); }
+.wt-root .res-top { display: grid; grid-template-columns: 190px 1fr; gap: 30px; align-items: start; }
+.wt-root .res-main { display: flex; flex-direction: column; gap: 6px; }
+.wt-root .res-main .lbl { margin: 6px 0 10px; }
+.wt-root .huge { font-size: 46px; color: var(--main); text-shadow: 4px 4px 0 var(--extra); }
+.wt-root .tc-chart { background: var(--panel); padding: 14px; }
+.wt-root .tc-chart text { font-family: var(--pixel); fill: var(--sub2); }
+.wt-root .tc-chart.empty { font-size: 9px; color: var(--sub2); padding: 30px; text-align: center; }
+.wt-root .res-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.wt-root .stat .lbl { margin: 0 0 8px; }
+.wt-root .stat .v { font-size: 15px; }
+.wt-root .v.y { color: var(--main); }
+.wt-root .ok { color: var(--text); } .wt-root .ex { color: var(--extra); } .wt-root .mi { color: var(--sub); }
+.wt-root .again { display: flex; align-items: center; gap: 16px; }
+.wt-root .again .lbl { margin: 0; }
+.wt-root .pbtn {
+  background: var(--main); color: #000; border: 0; padding: 12px 18px; font-size: 10px; cursor: pointer;
+  box-shadow: 0 -4px 0 0 var(--main), 0 4px 0 0 #a08a00, -4px 0 0 0 var(--main), 4px 0 0 0 var(--main);
+}
+.wt-root .pbtn:hover { filter: brightness(1.1); }
+
+@media (max-width: 900px) {
+  .wt-root .stage { grid-template-columns: 1fr; }
+  .wt-root .side { order: 2; }
+}
