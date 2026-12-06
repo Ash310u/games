@@ -15,6 +15,13 @@ export const GAMES = [
     tags: ['memory', 'sequence'],
     load: () => import('./echo-grid/index.js'),
   },
+  {
+    slug: 'ghost-keys',
+    title: 'Ghost Keys',
+    blurb: 'A word flashes for a split second and vanishes. Type it from memory. Words get longer, flashes get shorter.',
+    tags: ['typing', 'memory'],
+    load: () => import('./ghost-keys/index.js'),
+  },
 ];
 
 export function findGame(slug) {
