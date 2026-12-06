@@ -1,0 +1,85 @@
+.pv-eg-root {
+  --pv-eg-bg: #0b0c11; --pv-eg-panel: #13151d; --pv-eg-raised: #1a1d28; --pv-eg-line: #232633;
+  --pv-eg-text: #eef0f6; --pv-eg-sub: #8a8fa3; --pv-eg-dim: #4b5068; --pv-eg-good: #4ade80; --pv-eg-accent: #5eead4;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh;
+  background:
+    radial-gradient(60% 70% at 50% 62%, color-mix(in srgb, var(--pv-eg-accent) 7%, transparent), transparent 70%),
+    var(--pv-eg-bg);
+  font-family: 'Inter', system-ui, sans-serif;
+  transition: opacity .4s ease;
+}
+.pv-eg-root.is-fade { opacity: 0; }
+
+/* phase bar */
+.pv-eg-phase { display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; }
+.pv-eg-label {
+  font-size: clamp(13px, 6.6cqh, 22px); font-weight: 680; letter-spacing: -0.02em; line-height: 1; color: var(--pv-eg-text);
+  animation: pv-eg-label-in .28s ease-out;
+}
+.pv-eg-phase.is-turn .pv-eg-label { color: var(--pv-eg-accent); }
+.pv-eg-phase.is-good .pv-eg-label { color: var(--pv-eg-good); }
+@keyframes pv-eg-label-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.pv-eg-progress { display: flex; align-items: center; gap: 2.2cqw; }
+.pv-eg-dots { display: flex; gap: max(3px, 1.1cqw); }
+.pv-eg-dots i {
+  width: max(5px, 1.6cqw); aspect-ratio: 1; border-radius: 50%; background: var(--pv-eg-line);
+  transition: background .15s, box-shadow .15s;
+}
+.pv-eg-dots i.on { background: var(--pv-eg-accent); box-shadow: 0 0 6px color-mix(in srgb, var(--pv-eg-accent) 70%, transparent); }
+.pv-eg-phase.is-watch .pv-eg-dots i.on { background: var(--pv-eg-sub); box-shadow: none; }
+.pv-eg-phase.is-good .pv-eg-dots i.on { background: var(--pv-eg-good); box-shadow: 0 0 6px color-mix(in srgb, var(--pv-eg-good) 70%, transparent); }
+.pv-eg-count { font: clamp(9px, 3.6cqh, 12px) 'Geist Mono', ui-monospace, monospace; color: var(--pv-eg-sub); font-variant-numeric: tabular-nums; }
+
+/* board */
+.pv-eg-board {
+  --side: 66cqh;
+  width: var(--side); height: var(--side); padding: calc(var(--side) * .035);
+  border-radius: calc(var(--side) * .07);
+  background: color-mix(in srgb, var(--pv-eg-bg) 60%, var(--pv-eg-panel));
+  border: 1px solid var(--pv-eg-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 12px 40px rgba(0,0,0,.35);
+  transition: border-color .25s;
+}
+.pv-eg-board.is-input { border-color: color-mix(in srgb, var(--pv-eg-accent) 35%, var(--pv-eg-line)); }
+.pv-eg-board.is-success { border-color: var(--pv-eg-good); animation: pv-eg-pulse .7s ease-out; }
+@keyframes pv-eg-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pv-eg-good) 60%, transparent); transform: scale(1); }
+  30% { transform: scale(1.02); }
+  100% { box-shadow: 0 0 0 18px transparent; transform: scale(1); }
+}
+
+.pv-eg-grid {
+  width: 100%; height: 100%; display: grid;
+  grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+  gap: calc(var(--side) * (.09 / var(--n) + .015));
+}
+.pv-eg-tile {
+  position: relative;
+  border-radius: calc(var(--side) * (.13 / var(--n) + .012));
+  border: 1px solid var(--pv-eg-line);
+  background: linear-gradient(160deg, var(--pv-eg-raised), color-mix(in srgb, var(--pv-eg-raised) 70%, var(--pv-eg-bg)));
+  transition: background .18s ease-out, box-shadow .22s ease-out, transform .12s ease-out, border-color .18s;
+  animation: pv-eg-tile-in .38s cubic-bezier(.2, .9, .3, 1.25) both;
+}
+@keyframes pv-eg-tile-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+.pv-eg-tile b {
+  position: absolute; top: 12%; left: 14%;
+  font: 600 clamp(7px, calc(var(--side) * .1 / var(--n) + 1px), 12px) 'Geist Mono', ui-monospace, monospace;
+  text-transform: uppercase; color: var(--pv-eg-dim); transition: color .15s;
+}
+.pv-eg-board.is-input .pv-eg-tile b { color: var(--pv-eg-sub); }
+.pv-eg-tile.is-lit {
+  background: radial-gradient(circle at 50% 40%, #e6fffb, var(--pv-eg-accent) 55%, color-mix(in srgb, var(--pv-eg-accent) 70%, #0f766e));
+  border-color: var(--pv-eg-accent);
+  box-shadow: 0 0 calc(var(--side) * (.2 / var(--n) + .03)) color-mix(in srgb, var(--pv-eg-accent) 75%, transparent),
+              0 0 4px var(--pv-eg-accent) inset;
+  transform: scale(1.04); transition-duration: .06s;
+}
+.pv-eg-tile.is-lit.is-press { transform: scale(.94); }
+.pv-eg-tile.is-lit b { color: color-mix(in srgb, #042f2e 70%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-eg-root, .pv-eg-label, .pv-eg-tile, .pv-eg-board { animation: none !important; transition: none !important; }
+}
