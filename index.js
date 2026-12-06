@@ -29,6 +29,13 @@ export const GAMES = [
     tags: ['typing', 'pattern'],
     load: () => import('./cipher-rush/index.js'),
   },
+  {
+    slug: 'next-in-line',
+    title: 'Next in Line',
+    blurb: 'Numbers and letters follow a hidden rule. Spot it and type what comes next before the timer ends.',
+    tags: ['pattern', 'logic'],
+    load: () => import('./next-in-line/index.js'),
+  },
 ];
 
 export function findGame(slug) {
