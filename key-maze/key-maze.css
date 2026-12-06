@@ -1,0 +1,106 @@
+/* Key Maze. Everything scoped under .km-root. */
+.km-root {
+  --km-floor: #191c27;
+  --km-tile: #1d2130;
+  --km-wall: #3b4157;
+}
+
+.km-root .km-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px; }
+
+.km-root .km-top { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 1040px; }
+.km-root .km-label { font: 10.5px var(--gk-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--gk-sub); white-space: nowrap; }
+.km-root .km-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--gk-raised); overflow: hidden; }
+.km-root .km-bar i { display: block; height: 100%; background: var(--gk-accent); opacity: .7; transform-origin: left center; border-radius: inherit; }
+.km-root .km-bar.is-warn i { background: var(--gk-warn); opacity: 1; animation: km-blink .25s ease-in-out infinite alternate; }
+
+.km-root .km-boardwrap { position: relative; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--gk-bg) 60%, transparent); border: 1px solid var(--gk-line); }
+
+.km-root .km-board { position: relative; display: grid; }
+.km-root .km-board.is-miss { animation: km-shake .32s ease; }
+.km-root .km-board.is-bump { animation: km-nudge .18s ease; }
+
+.km-root .km-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.km-root .km-bridges rect { fill: var(--km-floor); }
+.km-root .km-walls { stroke: var(--km-wall); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+.km-root .km-outer { stroke: var(--km-wall); stroke-width: 2.5; fill: none; }
+
+/* Tiles */
+.km-root .km-tile {
+  position: relative; display: grid; place-items: center;
+  margin: calc(var(--km-cell) * 0.09);
+  border-radius: calc(var(--km-cell) * 0.18);
+  background: var(--km-tile);
+  border: 1px solid transparent;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+  perspective: 200px;
+}
+.km-root .km-letter {
+  font: 600 calc(var(--km-cell) * 0.4) var(--gk-mono);
+  color: var(--gk-dim);
+  transition: color .15s, transform .15s;
+  animation: km-flip .32s ease-out both;
+  line-height: 1;
+}
+.km-root .km-tile.is-trail { background: color-mix(in srgb, var(--gk-accent) 9%, var(--km-tile)); }
+.km-root .km-tile.is-nb {
+  background: color-mix(in srgb, var(--gk-accent) 14%, var(--km-tile));
+  border-color: color-mix(in srgb, var(--gk-accent) 55%, transparent);
+  box-shadow: 0 0 18px -6px var(--gk-accent);
+}
+.km-root .km-tile.is-nb .km-letter { color: var(--gk-text); font-weight: 700; transform: scale(1.08); }
+.km-root .km-tile.is-here .km-letter { opacity: 0; }
+
+.km-root .km-board.is-warn .km-tile.is-nb .km-letter { animation: km-warn .5s ease-in-out infinite alternate; }
+.km-root .km-board.is-warn .km-tile.is-nb { border-color: var(--gk-warn); }
+
+/* Goal */
+.km-root .km-tile.is-goal { animation: km-goal 1.6s ease-in-out infinite; }
+.km-root .km-star {
+  position: absolute; top: -9%; right: -6%;
+  font-size: calc(var(--km-cell) * 0.36); line-height: 1;
+  color: var(--gk-accent); text-shadow: 0 0 10px var(--gk-accent);
+  animation: km-star 1.6s ease-in-out infinite;
+}
+
+/* Player token */
+.km-root .km-token {
+  position: absolute; left: 0; top: 0;
+  width: var(--km-cell); height: var(--km-cell);
+  display: grid; place-items: center;
+  transition: transform .15s cubic-bezier(.3, .7, .3, 1.15);
+  pointer-events: none; z-index: 2;
+}
+.km-root .km-token span {
+  width: 46%; height: 46%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7c2, var(--gk-accent) 55%, #b8860b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gk-accent) 25%, transparent), 0 0 24px 4px color-mix(in srgb, var(--gk-accent) 55%, transparent);
+  animation: km-breathe 1.8s ease-in-out infinite;
+}
+
+/* Banner over the board (level clear / time up) */
+.km-root .km-banner {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 5; min-width: 240px; padding: 18px 26px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: color-mix(in srgb, var(--gk-raised) 92%, transparent); backdrop-filter: blur(6px);
+  border: 1px solid var(--gk-line); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  animation: km-pop .3s cubic-bezier(.3, .7, .3, 1.3) both;
+}
+.km-root .km-banner b { font-size: 24px; letter-spacing: -0.02em; }
+.km-root .km-banner.is-clear b { color: var(--gk-accent); }
+.km-root .km-banner.is-timeout b { color: var(--gk-bad); }
+.km-root .km-banner em { font: normal 10.5px var(--gk-mono); text-transform: uppercase; letter-spacing: .14em; color: #0b0c11; background: var(--gk-good); padding: 3px 8px; border-radius: 99px; margin: 2px 0 4px; }
+.km-root .km-banner span { font: 13px var(--gk-mono); color: var(--gk-sub); }
+
+@keyframes km-flip { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes km-warn { from { color: var(--gk-text); } to { color: var(--gk-warn); transform: scale(1.18); } }
+@keyframes km-blink { to { opacity: .45; } }
+@keyframes km-goal {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gk-accent) 35%, transparent), 0 0 10px -2px color-mix(in srgb, var(--gk-accent) 40%, transparent); }
+  50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gk-accent) 70%, transparent), 0 0 26px 2px color-mix(in srgb, var(--gk-accent) 45%, transparent); }
+}
+@keyframes km-star { 50% { transform: scale(1.25) rotate(18deg); } }
+@keyframes km-breathe { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gk-accent) 18%, transparent), 0 0 32px 8px color-mix(in srgb, var(--gk-accent) 45%, transparent); } }
+@keyframes km-shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+@keyframes km-nudge { 50% { transform: scale(.992); } }
+@keyframes km-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
