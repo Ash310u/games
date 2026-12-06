@@ -1,0 +1,67 @@
+.pv-sr-root {
+  --pv-sr-bg: #0b0c11; --pv-sr-panel: #13151d; --pv-sr-raised: #1a1d28; --pv-sr-line: #232633;
+  --pv-sr-text: #eef0f6; --pv-sr-sub: #8a8fa3; --pv-sr-dim: #4b5068; --pv-sr-good: #4ade80; --pv-sr-accent: #fb923c;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4.5cqh;
+  background:
+    radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--pv-sr-accent) 8%, transparent), transparent 70%),
+    var(--pv-sr-bg);
+  font-family: 'Inter', system-ui, sans-serif; color: var(--pv-sr-text);
+}
+
+.pv-sr-head { display: flex; align-items: center; gap: 2cqw; font-size: clamp(9px, 3.6cqh, 13px); color: var(--pv-sr-sub); }
+.pv-sr-chip {
+  font: clamp(8px, 3cqh, 11px) 'Geist Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--pv-sr-accent); padding: .4cqh 1.8cqw; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pv-sr-accent) 40%, var(--pv-sr-line));
+}
+
+.pv-sr-window {
+  position: relative; width: 78cqw; height: 50cqh; display: grid; place-items: center;
+  border-radius: 4cqh; border: 1px solid var(--pv-sr-line);
+  background: color-mix(in srgb, var(--pv-sr-bg) 55%, var(--pv-sr-panel));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 30px rgba(0,0,0,.35);
+  overflow: hidden;
+}
+.pv-sr-window::before, .pv-sr-window::after { content: ''; position: absolute; left: 5cqw; right: 5cqw; height: 1px; background: var(--pv-sr-line); }
+.pv-sr-window::before { top: 12cqh; } .pv-sr-window::after { bottom: 12cqh; }
+.pv-sr-tick { position: absolute; left: 50%; width: 2px; height: 3.6cqh; margin-left: -1px; border-radius: 1px; background: var(--pv-sr-accent); }
+.pv-sr-tick.top { top: 8.4cqh; } .pv-sr-tick.bottom { bottom: 8.4cqh; }
+
+.pv-sr-word {
+  width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline;
+  font-size: 12.5cqh; font-weight: 560; line-height: 1; white-space: pre; letter-spacing: -0.01em;
+  transition: opacity .2s, filter .2s;
+}
+.pv-sr-pre { text-align: right; } .pv-sr-post { text-align: left; }
+.pv-sr-piv { color: var(--pv-sr-accent); }
+.pv-sr-root.is-done .pv-sr-word { opacity: .08; filter: blur(3px); }
+
+.pv-sr-result {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--pv-sr-raised); gap: .4cqh; z-index: 1;
+  animation: pv-sr-in .45s cubic-bezier(.2,.9,.3,1.15) both;
+}
+.pv-sr-eyebrow { font: clamp(7px, 2.8cqh, 10px) 'Geist Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .16em; color: var(--pv-sr-accent); }
+.pv-sr-result b { font-size: 12cqh; font-weight: 750; line-height: 1.05; letter-spacing: -0.04em; color: var(--pv-sr-accent); }
+.pv-sr-result > span:not(.pv-sr-eyebrow) { font: clamp(7px, 2.7cqh, 10px) 'Geist Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--pv-sr-sub); }
+.pv-sr-result em { margin-top: 1.4cqh; display: flex; align-items: center; gap: .8cqw; font: normal clamp(8px, 3cqh, 11px) 'Inter', system-ui, sans-serif; color: var(--pv-sr-sub); }
+.pv-sr-result em i {
+  width: 5.2cqh; height: 5.2cqh; display: grid; place-items: center; border-radius: 1cqh; font-style: normal; font-weight: 700; font-size: 3.2cqh;
+  color: var(--pv-sr-good); background: color-mix(in srgb, var(--pv-sr-good) 18%, transparent);
+  animation: pv-sr-in .3s ease-out both;
+}
+.pv-sr-result em i:nth-child(1) { animation-delay: .25s; }
+.pv-sr-result em i:nth-child(2) { animation-delay: .4s; }
+.pv-sr-result em i:nth-child(3) { animation-delay: .55s; margin-right: .8cqw; }
+@keyframes pv-sr-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+.pv-sr-foot { width: 78cqw; display: flex; align-items: center; gap: 3cqw; }
+.pv-sr-wpm { font: clamp(8px, 3.2cqh, 12px) 'Geist Mono', ui-monospace, monospace; color: var(--pv-sr-sub); white-space: nowrap; }
+.pv-sr-wpm b { font: 700 clamp(12px, 6cqh, 22px) 'Inter', system-ui, sans-serif; color: var(--pv-sr-accent); font-variant-numeric: tabular-nums; margin-right: .6cqw; }
+.pv-sr-bar { flex: 1; height: max(3px, 1.4cqh); border-radius: 99px; background: var(--pv-sr-line); overflow: hidden; }
+.pv-sr-bar i { display: block; height: 100%; background: var(--pv-sr-accent); transform-origin: left; transition: transform .2s linear; box-shadow: 0 0 8px var(--pv-sr-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-sr-root *, .pv-sr-root { animation: none !important; transition: none !important; }
+}
