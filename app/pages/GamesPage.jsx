@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import GameCard from '../components/GameCard.jsx';
+import { Squiggle } from '../components/Doodles.jsx';
 
 export default function GamesPage({ games }) {
   const tags = useMemo(() => [...new Set(games.flatMap((g) => g.tags))], [games]);
@@ -12,6 +13,7 @@ export default function GamesPage({ games }) {
       <SiteHeader page="games" />
       <section className="gp-head">
         <h1>All games</h1>
+        <Squiggle className="gp-squiggle" />
         <p>{games.length} keyboard games for the minutes your agents are busy. Pick one and press Enter.</p>
         <div className="gp-tags">
           <button className={!tag ? 'on' : ''} onClick={() => setTag(null)}>all</button>
