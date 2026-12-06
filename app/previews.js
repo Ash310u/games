@@ -1,0 +1,26 @@
+// Animated card previews, one per game. Each lives next to its game as Preview.jsx.
+import WarpType from '../warp-type/Preview.jsx';
+import EchoGrid from '../echo-grid/Preview.jsx';
+import GhostKeys from '../ghost-keys/Preview.jsx';
+import CipherRush from '../cipher-rush/Preview.jsx';
+import NextInLine from '../next-in-line/Preview.jsx';
+import WordChain from '../word-chain/Preview.jsx';
+import Constellation from '../constellation/Preview.jsx';
+import KeyPop from '../key-pop/Preview.jsx';
+import MirrorType from '../mirror-type/Preview.jsx';
+import ColorClash from '../color-clash/Preview.jsx';
+import KeyMaze from '../key-maze/Preview.jsx';
+
+export const PREVIEWS = {
+  'warp-type': WarpType,
+  'echo-grid': EchoGrid,
+  'ghost-keys': GhostKeys,
+  'cipher-rush': CipherRush,
+  'next-in-line': NextInLine,
+  'word-chain': WordChain,
+  constellation: Constellation,
+  'key-pop': KeyPop,
+  'mirror-type': MirrorType,
+  'color-clash': ColorClash,
+  'key-maze': KeyMaze,
+};
