@@ -1,0 +1,28 @@
+html, body { margin: 0; background: #0b0c11; color: #eef0f6; }
+body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.hub { max-width: 1100px; margin: 0 auto; padding: 56px 24px 72px; }
+.hub-head h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.035em; }
+.hub-head p { margin: 10px 0 0; max-width: 520px; color: #8a8fa3; font-size: 15px; line-height: 1.55; }
+
+.hub-grid { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.hub-card {
+  position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
+  padding: 22px 22px 20px; border-radius: 16px; text-decoration: none; color: inherit;
+  background: #13151d; border: 1px solid #232633;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.hub-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(400px 160px at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+}
+.hub-card:hover, .hub-card:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, #232633); box-shadow: 0 18px 50px rgba(0,0,0,.35); outline: none; }
+.hub-num { font: 11px 'Geist Mono', ui-monospace, monospace; color: var(--accent); letter-spacing: .12em; }
+.hub-card h2 { margin: 10px 0 0; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+.hub-card p { margin: 8px 0 0; color: #a3a7b8; font-size: 14px; line-height: 1.5; flex: 1; }
+.hub-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.hub-tags span { font: 11px 'Geist Mono', ui-monospace, monospace; color: #8a8fa3; border: 1px solid #2a2d3b; border-radius: 6px; padding: 2px 7px; }
+.hub-play { margin-top: 16px; font: 12px 'Geist Mono', ui-monospace, monospace; color: var(--accent); }
+
+.hub-empty { min-height: 100vh; display: grid; place-content: center; gap: 12px; text-align: center; color: #8a8fa3; font: 14px 'Geist Mono', ui-monospace, monospace; }
+.hub-empty a { color: #eef0f6; }
