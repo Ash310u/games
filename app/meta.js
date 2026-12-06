@@ -23,6 +23,7 @@ export const META = {
   'bug-hunt': { accent: '#f87171', round: '~2 min' },
   'mental-math': { accent: '#f97316', round: '~1 min' },
   'number-recall': { accent: '#67e8f9', round: '~1 min' },
+  'algorithm-detective': { accent: '#e11d48', round: '~3 min' },
 };
 
 export const GITHUB_PROFILE = 'https://github.com/ash310u';

@@ -23,6 +23,7 @@ import DiffSpotterPreview from '../diff-spotter/Preview.jsx';
 import BugHuntPreview from '../bug-hunt/Preview.jsx';
 import MentalMathPreview from '../mental-math/Preview.jsx';
 import NumberRecallPreview from '../number-recall/Preview.jsx';
+import AlgorithmDetectivePreview from '../algorithm-detective/Preview.jsx';
 export const PREVIEWS = {
   'warp-type': WarpType,
   'echo-grid': EchoGrid,
@@ -47,4 +48,5 @@ export const PREVIEWS = {
   'bug-hunt': BugHuntPreview,
   'mental-math': MentalMathPreview,
   'number-recall': NumberRecallPreview,
+  'algorithm-detective': AlgorithmDetectivePreview,
 };

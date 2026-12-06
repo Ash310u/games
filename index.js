@@ -162,6 +162,13 @@ export const GAMES = [
     tags: ['memory', 'practice'],
     load: () => import('./number-recall/index.js'),
   },
+  {
+    slug: 'algorithm-detective',
+    title: 'Algorithm Detective',
+    blurb: 'An unknown algorithm is on the loose. Study witness statements, footage and timing evidence, then name the culprit.',
+    tags: ['algorithms', 'deduction'],
+    load: () => import('./algorithm-detective/index.js'),
+  },
 ];
 
 export function findGame(slug) {
