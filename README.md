@@ -4,8 +4,7 @@
 
 Small keyboard games for the minutes between prompts: while the swarm runs,
 CI spins or the diff renders. Typing, memory and pattern puzzles you can finish
-before the next prompt comes back. Not an ADHD game; a
-your-agents-are-still-running game.
+before the next prompt comes back.
 
 Built by [@ash310u](https://github.com/ash310u). React + Vite, no backend; best
 scores stay in your browser.
