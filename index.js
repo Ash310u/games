@@ -134,6 +134,13 @@ export const GAMES = [
     tags: ['math', 'practice'],
     load: () => import('./mental-math/index.js'),
   },
+  {
+    slug: 'number-recall',
+    title: 'Number Recall',
+    blurb: 'A string of digits flashes, then you type it back. Each correct answer adds one more digit.',
+    tags: ['memory', 'practice'],
+    load: () => import('./number-recall/index.js'),
+  },
 ];
 
 export function findGame(slug) {
