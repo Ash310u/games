@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import '@fontsource/press-start-2p';
 import '@fontsource/vt323';
 import { KeySink, TypingTape, setSoundEnabled } from '../typing-core/index.js';
+import { useFitToStage, useVisualViewport } from '../kit/fit.js';
 import GameCanvas from './components/GameCanvas.jsx';
 import ConfigBar from './components/ConfigBar.jsx';
 import LeftStats from './components/LeftStats.jsx';
@@ -19,6 +20,9 @@ function loadCfg() {
 export default function WarpType({ backHref }) {
   const [cfg, setCfg] = useState(loadCfg);
   const engineRef = useRef(null);
+  const rootRef = useRef(null), areaRef = useRef(null), fitRef = useRef(null);
+  useVisualViewport(rootRef);
+  useFitToStage(areaRef, fitRef, { keepWidth: true });
   const { st, onKey, restart, syncHud } = useWarpGame(cfg, engineRef);
   const [focused, setFocused] = useState(false);
   const [mouseUi, setMouseUi] = useState(true);
@@ -38,7 +42,7 @@ export default function WarpType({ backHref }) {
   const hideUi = st.status === 'running' && !mouseUi;
 
   return (
-    <div className={`wt-root ${hideUi ? 'focus' : ''}`}>
+    <div ref={rootRef} className={`wt-root ${hideUi ? 'focus' : ''}`}>
       <KeySink onKey={keyHandler} onFocusChange={setFocused} />
       <header className="fade">
         <div className="logo">
@@ -47,6 +51,7 @@ export default function WarpType({ backHref }) {
         </div>
         <div className="legend-top">correct word = dodge · 5 in a row = laser · wrong word = hit</div>
       </header>
+      <div ref={areaRef} className="wt-area"><div ref={fitRef} className="wt-fit">
       <main className="stage">
         <LeftStats st={st} cfg={cfg} />
         <div className="play">
@@ -56,6 +61,7 @@ export default function WarpType({ backHref }) {
             : <TypingTape st={st} focused={focused} />}
         </div>
       </main>
+      </div></div>
       <div className="dock-wrap fade">
         <ConfigBar cfg={cfg} set={setCfg} />
       </div>
