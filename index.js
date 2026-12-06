@@ -71,6 +71,13 @@ export const GAMES = [
     tags: ['focus', 'typing'],
     load: () => import('./color-clash/index.js'),
   },
+  {
+    slug: 'key-maze',
+    title: 'Key Maze',
+    blurb: 'Every tile has a letter. Type a neighbour\'s letter to step onto it and find your way to the star.',
+    tags: ['pathfinding', 'keyboard'],
+    load: () => import('./key-maze/index.js'),
+  },
 ];
 
 export function findGame(slug) {
