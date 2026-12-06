@@ -22,6 +22,8 @@
 /* editor window */
 .ct-root .ct-editor {
   width: min(900px, 100%);
+  /* grow with the longest line; the game frame scales down to fit instead of cutting code off */
+  min-width: max-content;
   border-radius: 16px; overflow: hidden;
   background: #0e1017; border: 1px solid var(--gk-line);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .4), 0 0 0 1px color-mix(in srgb, var(--gk-accent) 6%, transparent);
