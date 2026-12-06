@@ -3,10 +3,10 @@ import { GameShell, Overlay, useBest, useTextInput, sfx, tone } from '../kit/ind
 import { makeRng } from './engine/tracer.js';
 import { ALGOS } from './algos/registry.js';
 import { RANKS, CASE_BY_ID } from './cases.js';
-import { DOMAINS, factsFrom } from './evidence/index.js';
+import { DOMAINS, factsFrom, experimentsFor, labOpts } from './evidence/index.js';
 import {
   SHIFT_LENGTH, MAX_WRONG, KINDS, loadSolved, recordSolved, rankProgress, nextCaseId, openCase,
-  board, suggest, resolve, pointsFor, starsAfterCost, rankOf,
+  board, suggest, resolve, pointsFor, starsAfterCost, rankOf, suspectName,
 } from './logic.js';
 import CaseFile from './ui/CaseFile.jsx';
 import Pinboard from './ui/Pinboard.jsx';
@@ -46,6 +46,7 @@ export default function AlgorithmDetective({ backHref }) {
   const cs = g.cs;
   const struck = useMemo(() => (cs ? board(cs) : {}), [cs]);
   const domain = cs ? DOMAINS[ALGOS[cs.culprit].domain] : null;
+  const experiments = cs ? experimentsFor(cs.def, domain) : [];
   const sugg = useMemo(() => (cs && g.phase === 'case' ? suggest(cs, input.value, struck) : []), [cs, g.phase, input.value, struck]);
 
   // ---------------------------------------------------------------- flow
@@ -103,7 +104,8 @@ export default function AlgorithmDetective({ backHref }) {
     if (instant) return;
     // heavier measurements run after the note is pinned, so the board stays snappy
     later(() => {
-      const data = kind === 'footage' ? dom.footage(algo, makeRng(c.seed)) : dom[kind](algo);
+      const opts = labOpts(c.def);
+      const data = kind === 'footage' ? dom.footage(algo, makeRng(c.seed), opts) : dom[kind](algo, opts);
       patchCase(c, (x) => ({
         ...x,
         opened: { ...x.opened, [kind]: { data } },
@@ -119,7 +121,7 @@ export default function AlgorithmDetective({ backHref }) {
     const c = p.cs;
     const algo = ALGOS[c.culprit];
     const dom = DOMAINS[algo.domain];
-    const x = dom.experiments[i];
+    const x = experimentsFor(c.def, dom)[i];
     if (!x) return;
     const prev = c.experiments.find((r) => r.id === x.id);
     if (prev) { // re-show an earlier result for free
@@ -131,7 +133,7 @@ export default function AlgorithmDetective({ backHref }) {
     setG((q) => ({ ...q, chooser: false, zoom: null, cs: { ...pay(q.cs), opened: { ...q.cs.opened, interrogation: q.cs.opened.interrogation ?? { pending: true } }, trail: [...q.cs.trail, step] } }));
     sfx.pop();
     later(() => {
-      const data = dom.interrogate(algo, x.id);
+      const data = dom.interrogate(algo, x.id, labOpts(c.def));
       patchCase(c, (q) => ({
         ...q,
         opened: { ...q.opened, interrogation: { data: true } },
@@ -161,7 +163,7 @@ export default function AlgorithmDetective({ backHref }) {
     const wrong = c.wrong + 1;
     const next = { ...c, wrong, stars: starsAfterCost(c.stars), accused: [...c.accused, id] };
     if (wrong >= MAX_WRONG) { close(next, 'failed'); return; }
-    setG((q) => ({ ...q, cs: next, shake: (q.shake ?? 0) + 1, msg: { tone: 'bad', text: `${ALGOS[id].name} has an alibi. −1★ (${MAX_WRONG - wrong} accusation${MAX_WRONG - wrong > 1 ? 's' : ''} left)` } }));
+    setG((q) => ({ ...q, cs: next, shake: (q.shake ?? 0) + 1, msg: { tone: 'bad', text: `${suspectName(c.def, id)} has an alibi. −1★ (${MAX_WRONG - wrong} accusation${MAX_WRONG - wrong > 1 ? 's' : ''} left)` } }));
     sfx.bad();
   }, [clearInput, close]);
   accuseRef.current = accuse;
@@ -171,8 +173,8 @@ export default function AlgorithmDetective({ backHref }) {
     const p = gRef.current;
     const k = e.key;
     if (p.phase === 'start') {
-      if (/^[1-4]$/.test(k)) { e.preventDefault(); setG((q) => ({ ...q, rank: Number(k) - 1 })); sfx.step(); }
-      else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); setG((q) => ({ ...q, rank: (q.rank + (k === 'ArrowDown' ? 1 : 3)) % 4 })); sfx.step(); }
+      if (/^[1-9]$/.test(k) && Number(k) <= RANKS.length) { e.preventDefault(); setG((q) => ({ ...q, rank: Number(k) - 1 })); sfx.step(); }
+      else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); setG((q) => ({ ...q, rank: (q.rank + (k === 'ArrowDown' ? 1 : RANKS.length - 1)) % RANKS.length })); sfx.step(); }
       else if (k === 'Enter') { e.preventDefault(); startShift(p.rank); }
       return;
     }
@@ -194,7 +196,7 @@ export default function AlgorithmDetective({ backHref }) {
     if (/^[1-9]$/.test(k)) {
       e.preventDefault();
       const n = Number(k);
-      if (p.chooser && n <= DOMAINS[ALGOS[p.cs.culprit].domain].experiments.length) { pickExperiment(n - 1); return; }
+      if (p.chooser && n <= experimentsFor(p.cs.def, DOMAINS[ALGOS[p.cs.culprit].domain]).length) { pickExperiment(n - 1); return; }
       if (n <= 6) openEvidence(KINDS[n - 1]);
       return;
     }
@@ -242,7 +244,7 @@ export default function AlgorithmDetective({ backHref }) {
     <><kbd>Enter</kbd> next case</>, <><kbd>Shift</kbd>+<kbd>Enter</kbd> end the shift</>,
   ] : g.phase === 'summary' ? [
     <><kbd>Enter</kbd> new shift</>, <><kbd>Backspace</kbd> change desk</>,
-  ] : [<><kbd>1</kbd>–<kbd>4</kbd> choose a desk</>, <><kbd>Enter</kbd> start the shift</>];
+  ] : [<><kbd>1</kbd>–<kbd>{RANKS.length}</kbd> / <kbd>↑</kbd><kbd>↓</kbd> choose a desk</>, <><kbd>Enter</kbd> start the shift</>];
 
   return (
     <GameShell title="Algorithm Detective" accent={ACCENT} backHref={backHref} stats={stats} onKey={onKey} hints={hints} className="ad-root">
@@ -250,14 +252,14 @@ export default function AlgorithmDetective({ backHref }) {
         <div className={`ad-desk ad-ph-${g.phase}`} data-phase={g.phase} data-culprit={import.meta.env.DEV ? ALGOS[cs.culprit].name : undefined}>
           <CaseFile cs={cs} struck={struck} onOpen={openEvidence} stamp={g.stamp} />
           <div className="ad-right">
-            <Pinboard cs={cs} domain={domain} zoom={g.zoom} chooser={g.chooser} footRef={footRef} onOpen={openEvidence} onPick={pickExperiment} />
+            <Pinboard cs={cs} experiments={experiments} zoom={g.zoom} chooser={g.chooser} footRef={footRef} onOpen={openEvidence} onPick={pickExperiment} />
             <Accuse
               value={input.value} sugg={sugg} sel={sel} left={standing} total={cs.def.suspects.length}
               pays={pointsFor(cs.def, cs.stars)} msg={g.msg} shake={g.shake}
-              onPick={(id) => accuse(ALGOS[id].name, id)}
+              onPick={(id) => accuse(suspectName(cs.def, id), id)}
             />
             {g.phase === 'report' && (
-              <Report cs={cs} struck={struck} domain={domain} points={session.results[session.results.length - 1]?.pts ?? 0}
+              <Report cs={cs} struck={struck} experiments={experiments} points={session.results[session.results.length - 1]?.pts ?? 0}
                 onNext={() => (session.n >= SHIFT_LENGTH ? finishShift() : dealCase(session))} />
             )}
           </div>
