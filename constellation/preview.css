@@ -1,0 +1,100 @@
+/* Constellation card preview. Scoped under .pv-cs- */
+.pv-cs-root {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 72% 0%, rgba(129, 140, 248, .13), transparent 70%),
+    radial-gradient(60% 60% at 8% 100%, rgba(56, 189, 248, .08), transparent 70%),
+    linear-gradient(180deg, #0a0c18 0%, #0c0e1a 60%, #0f1020 100%);
+}
+.pv-cs-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pv-cs-paused, .pv-cs-paused * { animation-play-state: paused !important; }
+
+/* twinkling sky */
+.pv-cs-sky circle { fill: #dbe2ff; opacity: var(--o); animation: pv-cs-twinkle 4s ease-in-out infinite alternate; }
+@keyframes pv-cs-twinkle { from { opacity: var(--o); } to { opacity: calc(var(--o) * .15); } }
+
+/* whole constellation fades in on a new sky and out at the end of the loop */
+.pv-cs-scene { transition: opacity .5s ease; }
+.pv-cs-out .pv-cs-scene { opacity: 0; }
+
+/* stars */
+.pv-cs-star { animation: pv-cs-appear .6s cubic-bezier(.2, .8, .3, 1.2) both; animation-delay: calc(var(--i) * 120ms); }
+@keyframes pv-cs-appear { from { opacity: 0; } to { opacity: 1; } }
+.pv-cs-halo { fill: url(#pv-cs-halo); transform-box: fill-box; transform-origin: center; transition: transform .35s ease; }
+.pv-cs-core { fill: #eef2ff; filter: url(#pv-cs-glow); transition: fill .25s; }
+.pv-cs-star.done .pv-cs-core { fill: #a5b4fc; }
+.pv-cs-star.done .pv-cs-halo { transform: scale(1.35); }
+.pv-cs-cleared .pv-cs-star .pv-cs-halo,
+.pv-cs-out .pv-cs-star .pv-cs-halo { transform: scale(1.7); }
+
+.pv-cs-num {
+  font: 600 4.6px var(--sans, 'Inter', system-ui, sans-serif); fill: #c7d2fe; text-anchor: middle;
+  opacity: 0; transition: opacity .6s ease;
+}
+.pv-cs-num.big { font-size: 7px; font-weight: 700; fill: #eef2ff; }
+.pv-cs-num.on { opacity: 1; }
+.pv-cs-recall .pv-cs-num.on { opacity: .75; }
+
+.pv-cs-tag { opacity: 0; transition: opacity .45s ease .15s; }
+.pv-cs-tag.on { opacity: 1; }
+.pv-cs-tag rect { fill: rgba(30, 33, 58, .92); stroke: rgba(129, 140, 248, .55); stroke-width: .4; transition: fill .15s, stroke .15s; }
+.pv-cs-tag text { font: 600 4.6px var(--mono, 'Geist Mono', ui-monospace, monospace); fill: #e0e7ff; text-anchor: middle; }
+.pv-cs-star.next .pv-cs-tag rect { stroke: #a5b4fc; fill: rgba(67, 56, 202, .55); }
+
+/* constellation lines */
+.pv-cs-lines line {
+  stroke: #a5b4fc; stroke-width: .6; stroke-linecap: round; opacity: .85;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: pv-cs-draw .38s ease-out forwards;
+  transition: stroke .4s, stroke-width .4s;
+}
+@keyframes pv-cs-draw { to { stroke-dashoffset: 0; } }
+.pv-cs-cleared .pv-cs-lines line,
+.pv-cs-out .pv-cs-lines line {
+  stroke: #e0e7ff; stroke-width: .8;
+  animation: pv-cs-draw .38s ease-out forwards, pv-cs-pulse 1.1s ease-in-out .3s infinite alternate;
+}
+@keyframes pv-cs-pulse { from { opacity: .8; } to { opacity: 1; filter: drop-shadow(0 0 1.6px #818cf8); } }
+
+/* banner */
+.pv-cs-banner {
+  position: absolute; top: 6cqh; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 1.6cqh; white-space: nowrap;
+}
+.pv-cs-label {
+  font: clamp(8px, 2.2cqw, 11px) var(--mono, 'Geist Mono', ui-monospace, monospace);
+  text-transform: uppercase; letter-spacing: .14em; color: #8a8fa3;
+  animation: pv-cs-fade .35s ease both;
+}
+.pv-cs-label b { color: #818cf8; font-size: 1.25em; }
+@keyframes pv-cs-fade { from { opacity: 0; } to { opacity: 1; } }
+.pv-cs-bar { width: 30cqw; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.pv-cs-bar i {
+  display: block; height: 100%; background: #818cf8; box-shadow: 0 0 6px #818cf8;
+  transform-origin: left; animation: pv-cs-shrink 2.5s linear forwards;
+}
+@keyframes pv-cs-shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* constellation name */
+.pv-cs-named {
+  position: absolute; bottom: 7cqh; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: .4cqh; white-space: nowrap;
+  animation: pv-cs-rise .6s cubic-bezier(.2, .8, .3, 1) both;
+  transition: opacity .45s ease;
+}
+.pv-cs-out .pv-cs-named { opacity: 0; }
+.pv-cs-named span {
+  font: clamp(7.5px, 2cqw, 10px) var(--mono, 'Geist Mono', ui-monospace, monospace);
+  text-transform: uppercase; letter-spacing: .2em; color: #8a8fa3;
+}
+.pv-cs-named b {
+  font: italic 650 clamp(18px, 6.2cqw, 32px)/1.1 var(--sans, 'Inter', system-ui, sans-serif);
+  letter-spacing: -.02em; color: #e0e7ff; text-shadow: 0 0 18px rgba(129, 140, 248, .85);
+}
+@keyframes pv-cs-rise { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* reduced motion: a still, completed constellation */
+@media (prefers-reduced-motion: reduce) {
+  .pv-cs-root *, .pv-cs-root *::before { animation: none !important; transition: none !important; }
+  .pv-cs-lines line { stroke-dashoffset: 0; }
+}
