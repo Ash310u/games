@@ -13,6 +13,7 @@ import KeyMaze from '../key-maze/Preview.jsx';
 
 import SchulteTablePreview from '../schulte-table/Preview.jsx';
 import WeakKeysPreview from '../weak-keys/Preview.jsx';
+import ShortcutDojoPreview from '../shortcut-dojo/Preview.jsx';
 import ListenTypePreview from '../listen-type/Preview.jsx';
 import NBackPreview from '../n-back/Preview.jsx';
 export const PREVIEWS = {
@@ -29,6 +30,7 @@ export const PREVIEWS = {
   'key-maze': KeyMaze,
   'schulte-table': SchulteTablePreview,
   'weak-keys': WeakKeysPreview,
+  'shortcut-dojo': ShortcutDojoPreview,
   'listen-type': ListenTypePreview,
   'n-back': NBackPreview,
 };

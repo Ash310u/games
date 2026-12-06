@@ -13,6 +13,7 @@ export const META = {
   'key-maze': { accent: '#facc15', round: '2–3 min' },
   'schulte-table': { accent: '#a3e635', round: '~1 min' },
   'weak-keys': { accent: '#f472b6', round: '~1 min' },
+  'shortcut-dojo': { accent: '#e879f9', round: '~2 min' },
   'listen-type': { accent: '#2dd4bf', round: '~2 min' },
   'n-back': { accent: '#a78bfa', round: '~2 min' },
 };

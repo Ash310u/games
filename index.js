@@ -93,6 +93,13 @@ export const GAMES = [
     load: () => import('./weak-keys/index.js'),
   },
   {
+    slug: 'shortcut-dojo',
+    title: 'Shortcut Dojo',
+    blurb: 'It names an action, you press the shortcut. Packs for Vim, VS Code and the terminal.',
+    tags: ['keyboard', 'shortcuts'],
+    load: () => import('./shortcut-dojo/index.js'),
+  },
+  {
     slug: 'listen-type',
     title: 'Listen & Type',
     blurb: 'The browser reads a sentence aloud and you type what you hear. Ears and fingers, together.',
