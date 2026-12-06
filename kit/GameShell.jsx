@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useFitToStage, useVisualViewport } from './fit.js';
 import { KeySink } from '../typing-core/index.js';
 import { useSound } from './sound.js';
 import './kit.css';
@@ -16,9 +17,12 @@ export default function GameShell({ title, accent = '#7c8cff', backHref, stats =
   const keyRef = useRef(onKey);
   keyRef.current = onKey;
   const stableKey = useCallback((e) => keyRef.current?.(e), []);
+  const rootRef = useRef(null), stageRef = useRef(null), fitRef = useRef(null);
+  useVisualViewport(rootRef);
+  useFitToStage(stageRef, fitRef);
 
   return (
-    <div className={`gk-root ${className}`} style={{ '--gk-accent': accent }}>
+    <div ref={rootRef} className={`gk-root ${className}`} style={{ '--gk-accent': accent }}>
       <KeySink onKey={stableKey} onFocusChange={setFocused} />
       <header className="gk-head">
         <div className="gk-left">
@@ -39,7 +43,9 @@ export default function GameShell({ title, accent = '#7c8cff', backHref, stats =
           >{sound ? 'sound on' : 'sound off'}</button>
         </div>
       </header>
-      <main className="gk-stage">{children}</main>
+      <main ref={stageRef} className="gk-stage">
+        <div ref={fitRef} className="gk-fit">{children}</div>
+      </main>
       <footer className="gk-foot">
         {hints.map((h, i) => <span key={i}>{h}</span>)}
         {!focused && <span className="gk-unfocused">{coarse ? 'tap ⌨ to type' : 'click anywhere to focus'}</span>}
