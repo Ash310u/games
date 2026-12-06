@@ -1,0 +1,95 @@
+/* Diff Spotter card preview. Everything scoped under .pv-ds- */
+.pv-ds-root {
+  --pv-ds-accent: #fbbf24;
+  --pv-ds-panel: #13151d;
+  --pv-ds-raised: #1a1d28;
+  --pv-ds-line: #232633;
+  --pv-ds-text: #eef0f6;
+  --pv-ds-sub: #8a8fa3;
+  --pv-ds-dim: #4b5068;
+  --pv-ds-good: #4ade80;
+  --pv-ds-mono: 'Geist Mono', ui-monospace, monospace;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; gap: 2.6cqw;
+  padding: 3.6cqw 4cqw 3.2cqw;
+  font-family: var(--pv-ds-mono);
+  background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--pv-ds-accent) 8%, transparent), transparent 70%);
+}
+.pv-ds-paused, .pv-ds-paused * { animation-play-state: paused !important; }
+
+/* top row: clear of the number badge on the left */
+.pv-ds-top { display: flex; align-items: center; gap: 2.2cqw; margin-left: 13cqw; height: 4cqw; }
+.pv-ds-round { font-size: clamp(8px, 2cqw, 11px); text-transform: uppercase; letter-spacing: .16em; color: var(--pv-ds-accent); white-space: nowrap; }
+.pv-ds-pips { display: flex; gap: .8cqw; }
+.pv-ds-pips i { width: 1.4cqw; height: 1.4cqw; min-width: 5px; min-height: 5px; border-radius: 2px; background: var(--pv-ds-line); }
+.pv-ds-pips i.on { background: var(--pv-ds-accent); box-shadow: 0 0 6px color-mix(in srgb, var(--pv-ds-accent) 60%, transparent); }
+.pv-ds-timer { flex: 1; height: max(4px, 1cqw); border-radius: 6px; background: var(--pv-ds-raised); overflow: hidden; }
+.pv-ds-timer i {
+  display: block; height: 100%; border-radius: inherit; transform-origin: left center;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pv-ds-accent) 60%, #f97316), var(--pv-ds-accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pv-ds-accent) 50%, transparent);
+  animation: pv-ds-drain 7s linear both;
+}
+.pv-ds-timer i.stop { animation-play-state: paused; }
+
+/* panes */
+.pv-ds-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; align-items: center; animation: pv-ds-in .35s ease-out both; }
+.pv-ds-pane { min-width: 0; border-radius: 2cqw; overflow: hidden; background: #0e1016; border: 1px solid var(--pv-ds-line); }
+.pv-ds-head { padding: 1.2cqw 2cqw; font-size: clamp(7px, 1.9cqw, 11px); color: var(--pv-ds-text); background: var(--pv-ds-raised); border-bottom: 1px solid var(--pv-ds-line); }
+.pv-ds-head b { font-weight: 400; color: var(--pv-ds-accent); }
+.pv-ds-code { list-style: none; margin: 0; padding: 1.2cqw 0; }
+.pv-ds-code li { position: relative; display: flex; align-items: center; height: 4.6cqw; transition: background .25s; }
+.pv-ds-code li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; }
+.pv-ds-num { flex: none; width: 5cqw; padding-right: 1.6cqw; text-align: right; font-size: 2cqw; color: var(--pv-ds-dim); }
+.pv-ds-code code { white-space: pre; overflow: hidden; font: 2.2cqw/1 var(--pv-ds-mono); color: var(--pv-ds-text); }
+
+.pv-ds-code li.is-typed { background: color-mix(in srgb, var(--pv-ds-accent) 12%, transparent); }
+.pv-ds-code li.is-typed::before { background: var(--pv-ds-accent); }
+.pv-ds-code li.is-reveal { background: color-mix(in srgb, var(--pv-ds-good) 14%, transparent); animation: pv-ds-flash .6s ease-out; }
+.pv-ds-code li.is-reveal::before { background: var(--pv-ds-good); }
+.pv-ds-code li.is-reveal .pv-ds-num { color: var(--pv-ds-good); font-weight: 700; }
+.is-reveal .pv-ds-code li:not(.is-reveal) code { opacity: .45; transition: opacity .3s; }
+
+.pv-ds-mark {
+  border-radius: 2px; color: #1a1300 !important; background: var(--pv-ds-accent);
+  box-shadow: 0 0 0 1.5px var(--pv-ds-accent), 0 0 10px color-mix(in srgb, var(--pv-ds-accent) 70%, transparent);
+  animation: pv-ds-pop .35s cubic-bezier(.2,.9,.3,1.4) both;
+}
+.pv-ds-caret { display: inline-block; width: 2px; height: 2.6cqw; margin: 0 1px; vertical-align: middle; background: var(--pv-ds-accent); box-shadow: 0 0 6px var(--pv-ds-accent); }
+
+.pv-ds-t-kw { color: #c4b5fd; }
+.pv-ds-t-str { color: #86efac; }
+.pv-ds-t-num { color: #fda4af; }
+.pv-ds-t-fn { color: #93c5fd; }
+.pv-ds-t-type { color: #fcd34d; }
+.pv-ds-t-op { color: #a3a9bd; }
+.pv-ds-t-id { color: var(--pv-ds-text); }
+
+/* bottom: input or verdict */
+.pv-ds-bottom { height: 6cqw; display: flex; align-items: center; justify-content: center; font-size: clamp(8px, 2cqw, 12px); color: var(--pv-ds-sub); white-space: nowrap; }
+.pv-ds-ask { display: flex; align-items: center; gap: 1.6cqw; text-transform: uppercase; letter-spacing: .14em; }
+.pv-ds-input {
+  display: grid; place-items: center; min-width: 7cqw; height: 5.4cqw; border-radius: 1.4cqw;
+  background: var(--pv-ds-raised); border: 1px solid var(--pv-ds-line);
+  font-size: 3cqw; font-weight: 700; color: var(--pv-ds-accent); letter-spacing: 0;
+}
+.pv-ds-input:empty::after { content: ''; width: 2px; height: 3cqw; background: var(--pv-ds-accent); animation: pv-ds-blink 1s steps(1) infinite; }
+.pv-ds-input.has { border-color: var(--pv-ds-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--pv-ds-accent) 30%, transparent); animation: pv-ds-pop .16s ease-out; }
+.pv-ds-verdict { display: flex; align-items: center; gap: 1.6cqw; animation: pv-ds-in .3s ease-out both; }
+.pv-ds-verdict b { color: var(--pv-ds-good); text-transform: uppercase; letter-spacing: .14em; }
+.pv-ds-verdict em {
+  font-style: normal; padding: .5cqw 1.6cqw; border-radius: 99px; color: var(--pv-ds-accent);
+  background: color-mix(in srgb, var(--pv-ds-accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--pv-ds-accent) 45%, transparent);
+}
+.pv-ds-verdict strong { color: var(--pv-ds-good); }
+
+@keyframes pv-ds-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes pv-ds-in { from { opacity: 0; transform: translateY(5px); } }
+@keyframes pv-ds-pop { from { transform: scale(1.25); } }
+@keyframes pv-ds-blink { 50% { opacity: 0; } }
+@keyframes pv-ds-flash { from { background: color-mix(in srgb, var(--pv-ds-accent) 35%, transparent); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-ds-root *, .pv-ds-root *::before, .pv-ds-root *::after { animation: none !important; transition: none !important; }
+  .pv-ds-timer i { transform: scaleX(.55); }
+}
