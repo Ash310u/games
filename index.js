@@ -22,6 +22,13 @@ export const GAMES = [
     tags: ['typing', 'memory'],
     load: () => import('./ghost-keys/index.js'),
   },
+  {
+    slug: 'cipher-rush',
+    title: 'Cipher Rush',
+    blurb: 'Every word is scrambled with a secret letter key. Crack the pattern and type the real word before time runs out.',
+    tags: ['typing', 'pattern'],
+    load: () => import('./cipher-rush/index.js'),
+  },
 ];
 
 export function findGame(slug) {
