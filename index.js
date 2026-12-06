@@ -113,6 +113,13 @@ export const GAMES = [
     tags: ['memory', 'focus'],
     load: () => import('./n-back/index.js'),
   },
+  {
+    slug: 'mental-math',
+    title: 'Mental Math Sprint',
+    blurb: 'Times tables, percentages, powers of two. No lives, just your personal-best curve and the facts that slow you down.',
+    tags: ['math', 'practice'],
+    load: () => import('./mental-math/index.js'),
+  },
 ];
 
 export function findGame(slug) {
