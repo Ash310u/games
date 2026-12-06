@@ -1,0 +1,97 @@
+/* Mental Math Sprint card preview. Everything scoped under .pv-mm- */
+.pv-mm-root {
+  --pv-mm-accent: #f97316;
+  --pv-mm-bg: #0b0c11;
+  --pv-mm-raised: #1a1d28;
+  --pv-mm-line: #232633;
+  --pv-mm-text: #eef0f6;
+  --pv-mm-sub: #8a8fa3;
+  --pv-mm-dim: #4b5068;
+  --pv-mm-good: #4ade80;
+  --pv-mm-bad: #f43f5e;
+  --pv-mm-mono: 'Geist Mono', ui-monospace, monospace;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 3.6cqw 5cqw 4cqw;
+  font-family: var(--pv-mm-mono);
+  background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--pv-mm-accent) 10%, transparent), transparent 70%);
+}
+.pv-mm-root::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(50% 45% at 50% 50%, color-mix(in srgb, var(--pv-mm-bad) 14%, transparent), transparent 70%);
+}
+.pv-mm-root.pv-mm-bad::after { opacity: 1; }
+.pv-mm-paused, .pv-mm-paused * { animation-play-state: paused !important; }
+
+/* top row starts right of the card's number badge */
+.pv-mm-top { display: flex; align-items: center; gap: 2.4cqw; margin-left: 10cqw; height: 4cqw; }
+.pv-mm-tag { font-size: clamp(8px, 2cqw, 11px); text-transform: uppercase; letter-spacing: .16em; color: var(--pv-mm-accent); }
+.pv-mm-timer { flex: 1; height: max(4px, 1cqw); border-radius: 6px; background: var(--pv-mm-raised); overflow: hidden; }
+.pv-mm-timer i {
+  display: block; height: 100%; border-radius: inherit; transform-origin: left center;
+  background: linear-gradient(90deg, #fb923c, var(--pv-mm-accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pv-mm-accent) 55%, transparent);
+  animation: pv-mm-drain linear both;
+}
+.pv-mm-score { font-size: clamp(8px, 2cqw, 11px); color: var(--pv-mm-sub); text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
+.pv-mm-score b { color: var(--pv-mm-accent); font-size: 1.35em; letter-spacing: 0; margin-right: .2em; }
+
+.pv-mm-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6cqw; }
+.pv-mm-problem {
+  font-size: 11.5cqw; font-weight: 600; line-height: 1; letter-spacing: -0.04em; word-spacing: -0.2em;
+  color: var(--pv-mm-text); white-space: nowrap;
+  animation: pv-mm-in .3s cubic-bezier(.2, .9, .3, 1.15) both;
+}
+.pv-mm-problem sup { font-size: .5em; vertical-align: .9em; color: var(--pv-mm-accent); letter-spacing: 0; }
+.pv-mm-eq { color: var(--pv-mm-dim); font-weight: 500; }
+.pv-mm-answer {
+  min-width: 26cqw; height: 11cqw; padding: 0 3cqw;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 2.6cqw; background: var(--pv-mm-bg);
+  border: 2px solid color-mix(in srgb, var(--pv-mm-accent) 55%, var(--pv-mm-line));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--pv-mm-accent) 14%, transparent);
+  font-size: 7cqw; font-weight: 600; color: var(--pv-mm-text);
+}
+.pv-mm-answer.bad {
+  color: var(--pv-mm-bad); border-color: var(--pv-mm-bad);
+  background: color-mix(in srgb, var(--pv-mm-bad) 10%, var(--pv-mm-bg));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--pv-mm-bad) 28%, transparent);
+  animation: pv-mm-shake .42s cubic-bezier(.36, .07, .19, .97);
+}
+.pv-mm-answer.bad .pv-mm-typed { text-decoration: line-through; text-decoration-thickness: 2px; }
+.pv-mm-caret { width: 2px; height: 6.4cqw; margin-left: .5cqw; border-radius: 1px; background: var(--pv-mm-accent); animation: pv-mm-blink 1s steps(1) infinite; }
+.pv-mm-ph { color: var(--pv-mm-dim); font-weight: 500; }
+
+.pv-mm-fb { height: 4.4cqw; min-height: 14px; display: flex; align-items: center; font-size: clamp(9px, 2.5cqw, 14px); white-space: nowrap; }
+.pv-mm-fb span { animation: pv-mm-rise .3s ease-out; }
+.pv-mm-fb sup { font-size: .7em; }
+.pv-mm-fb .ok { color: var(--pv-mm-good); }
+.pv-mm-fb .ok b { font-weight: 700; }
+.pv-mm-fb .bad { color: var(--pv-mm-sub); }
+.pv-mm-fb .bad b { color: var(--pv-mm-good); font-size: 1.5em; margin-left: .2em; }
+
+.pv-mm-strip { display: flex; justify-content: center; gap: 1.2cqw; height: 5cqw; min-height: 16px; }
+.pv-mm-pip {
+  display: grid; place-items: center; padding: 0 1.4cqw; border-radius: 1.3cqw;
+  font-size: clamp(8px, 2cqw, 11px); color: var(--pv-mm-good);
+  border: 1px solid color-mix(in srgb, var(--pv-mm-good) 30%, var(--pv-mm-line)); background: var(--pv-mm-raised);
+  animation: pv-mm-pop .3s ease-out;
+}
+.pv-mm-pip.bad { color: var(--pv-mm-bad); border-color: color-mix(in srgb, var(--pv-mm-bad) 40%, var(--pv-mm-line)); }
+
+@keyframes pv-mm-in { from { opacity: 0; transform: translateY(2cqw) scale(.96); } }
+@keyframes pv-mm-rise { from { opacity: 0; transform: translateY(1cqw); } }
+@keyframes pv-mm-pop { from { opacity: 0; transform: scale(.8); } }
+@keyframes pv-mm-blink { 50% { opacity: 0; } }
+@keyframes pv-mm-drain { from { transform: scaleX(1); } to { transform: scaleX(.08); } }
+@keyframes pv-mm-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-mm-root *, .pv-mm-root *::after { animation: none !important; transition: none !important; }
+  .pv-mm-timer i { transform: scaleX(.55); }
+}
