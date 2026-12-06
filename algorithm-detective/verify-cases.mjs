@@ -9,12 +9,16 @@
  *    algos/facts.js, and that growth ratios sit safely inside their bands.
  * 3. Checks the case files: suspects exist, aliases are unambiguous, every
  *    look-alike can be struck off by some evidence, footage renders.
+ * 4. Commissioner desk: the full evidence leaves only the culprit standing, no
+ *    single clue (or experiment) does, every red herring really is true of the
+ *    culprit and of the suspects it points at, titles give nothing away, and
+ *    no clue takes too long to compute.
  */
 import { Tracer, makeRng, randInt, shuffleWith } from './engine/tracer.js';
 import { ALGOS, norm } from './algos/registry.js';
 import { FACTS } from './algos/facts.js';
-import { CASES } from './cases.js';
-import { DOMAINS, measureAll, contradictions } from './evidence/index.js';
+import { CASES, RANKS, casesForRank } from './cases.js';
+import { DOMAINS, measureAll, contradictions, experimentsFor, allExperiments, labOpts, clueUnits, factsFrom } from './evidence/index.js';
 import { randomGraph, randomDag, refDist, refMst, hopDist, connOps, runGraph } from './evidence/graph.js';
 import { makeGraph } from './algos/graphs.js';
 
@@ -25,6 +29,22 @@ const section = (s) => console.log(`\n${s}`);
 const T = () => new Tracer({ seed: randInt(Math.random, 1e9) });
 const rng = makeRng(2024);
 const byDomain = (d) => Object.values(ALGOS).filter((a) => a.domain === d);
+
+// ------------------------------------------------------------ clue cost (measured first, while every lab cache is cold)
+const HARD = CASES.filter((c) => c.rank === 'commissioner');
+const clueMs = [];
+for (const c of HARD) {
+  const a = ALGOS[c.culprit], d = DOMAINS[a.domain], opts = labOpts(c);
+  const time = (label, fn) => { const t0 = performance.now(); const data = fn(); clueMs.push({ c: c.id, label, ms: performance.now() - t0 }); return data; };
+  // exactly the calls the game makes for this case, and the facts they put on the board
+  c.shown = {
+    ...factsFrom('timing', time('timing lab', () => d.timing(a, opts))),
+    ...factsFrom('memory', time('memory report', () => d.memory(a, opts))),
+    ...factsFrom('fingerprints', time('fingerprints', () => d.fingerprints(a, opts))),
+  };
+  for (const x of experimentsFor(c, d)) if (x) Object.assign(c.shown, factsFrom('interrogation', time(`experiment ${x.id}`, () => d.interrogate(a, x.id, opts)), x.id));
+  time('footage', () => d.footage(a, makeRng(1), opts));
+}
 
 // ------------------------------------------------------------ correctness
 section('1. correctness on random inputs');
@@ -168,15 +188,27 @@ section('1. correctness on random inputs');
   const refSub = (a, b) => { let best = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j <= a.length; j++) if (b.includes(a.slice(i, j))) best = Math.max(best, j - i); return best; };
   const refHam = (a, b) => (a.length !== b.length ? null : [...a].filter((c, i) => c !== b[i]).length);
   const str = (n) => Array.from({ length: n }, () => 'abc'[randInt(rng, 3)]).join('');
-  let bad = { edit: 0, lcs: 0, lcsubstr: 0, hamming: 0 };
+  // optimal string alignment: Levenshtein's recurrence plus an adjacent transposition
+  const refOsa = memo2((go, a, b, i, j) => {
+    if (i === 0) return j;
+    if (j === 0) return i;
+    let best = Math.min(go(i - 1, j) + 1, go(i, j - 1) + 1, go(i - 1, j - 1) + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, go(i - 2, j - 2) + 1);
+    return best;
+  });
+  let bad = { edit: 0, lcs: 0, lcsubstr: 0, hamming: 0, damerau: 0, indel: 0 };
   for (let k = 0; k < 400; k++) {
     const a = str(randInt(rng, 12)), b = k % 3 ? str(randInt(rng, 12)) : str(a.length);
+    const osa = ALGOS.damerau.run(a, b, T());
+    if (osa !== refOsa(a, b) || osa > refEdit(a, b)) bad.damerau++;
+    if (ALGOS.indel.run(a, b, T()) !== a.length + b.length - 2 * refLcs(a, b)) bad.indel++;
     if (ALGOS.edit.run(a, b, T()) !== refEdit(a, b)) bad.edit++;
     if (ALGOS.lcs.run(a, b, T()) !== refLcs(a, b)) bad.lcs++;
     if (ALGOS.lcsubstr.run(a, b, T()) !== refSub(a, b)) bad.lcsubstr++;
     if (ALGOS.hamming.run(a, b, T()) !== refHam(a, b)) bad.hamming++;
   }
   for (const [k, v] of Object.entries(bad)) ok(v === 0, `${k}: ${v} wrong results`);
+  ok(ALGOS.damerau.run('ca', 'ac', T()) === 1 && ALGOS.edit.run('ca', 'ac', T()) === 2 && ALGOS.indel.run('ca', 'ac', T()) === 2, 'a swapped pair should cost Damerau 1, Levenshtein 2, indel 2');
 }
 
 { // pattern search vs indexOf
@@ -211,6 +243,7 @@ section('1. correctness on random inputs');
     fifo: minBy((it) => it.first),
     lfu: minBy((it) => it.count * 1e6 + it.last),
     mru: minBy((it) => -it.last),
+    lifo: minBy((it) => -it.first),
   };
   for (const [id, pick] of Object.entries(refs)) {
     let bad = 0;
@@ -220,6 +253,30 @@ section('1. correctness on random inputs');
       if (ALGOS[id].run(reqs, cap, T()).hits !== sim(reqs, cap, pick)) bad++;
     }
     ok(bad === 0, `${ALGOS[id].name}: ${bad} hit counts differ from the reference`);
+  }
+  { // CLOCK vs a plain second-chance simulation: fixed slots, a hand, one bit per slot (clear on load, set on hit)
+    const clockRef = (reqs, k) => {
+      const slots = new Array(k).fill(null), bit = new Array(k).fill(0);
+      let hand = 0, loaded = 0, hits = 0;
+      const out = [];
+      for (const x of reqs) {
+        const at = slots.indexOf(x);
+        if (at >= 0) { hits++; bit[at] = 1; continue; }
+        if (loaded < k) { slots[loaded] = x; bit[loaded++] = 0; continue; }
+        while (bit[hand]) { bit[hand] = 0; hand = (hand + 1) % k; }
+        out.push(slots[hand]);
+        slots[hand] = x; bit[hand] = 0; hand = (hand + 1) % k;
+      }
+      return { hits, out };
+    };
+    let bad = 0;
+    for (let k = 0; k < 400; k++) {
+      const reqs = Array.from({ length: randInt(rng, 120) }, () => randInt(rng, 9));
+      const cap = 1 + randInt(rng, 5);
+      const r = ALGOS.clock.run(reqs, cap, T()), ref = clockRef(reqs, cap);
+      if (r.hits !== ref.hits || r.evictions.join() !== ref.out.join()) bad++;
+    }
+    ok(bad === 0, `${ALGOS.clock.name}: ${bad} runs differ from the reference`);
   }
   // containers
   let bad = 0;
@@ -254,12 +311,12 @@ for (const a of Object.values(ALGOS)) {
 }
 // textbook cross-checks on the claims themselves
 const want = {
-  stable: ['bubble', 'insertion', 'merge', 'counting', 'radix', 'timsort'],
-  unstable: ['selection', 'quick', 'heap', 'shell'],
-  n2: ['bubble', 'insertion', 'selection', 'brutePairs', 'bellmanFord', 'quickFind', 'bfsPerQuery'],
-  nlogn: ['merge', 'quick', 'heap', 'timsort', 'dijkstra', 'prim', 'kruskal', 'binaryPairs', 'knapGreedy', 'priorityQueue'],
-  linear: ['counting', 'radix', 'linear', 'twoPointer', 'hashPairs', 'bfs', 'dfs', 'kahn', 'unionFind', 'kmp', 'rabinKarp', 'stack', 'queue'],
-  log: ['binary', 'exponential', 'interpolation'],
+  stable: ['bubble', 'insertion', 'merge', 'counting', 'radix', 'timsort', 'binsertion', 'cocktail', 'gnome'],
+  unstable: ['selection', 'quick', 'heap', 'shell', 'doubleSelection', 'quickHoare'],
+  n2: ['bubble', 'insertion', 'selection', 'brutePairs', 'bellmanFord', 'quickFind', 'bfsPerQuery', 'binsertion', 'cocktail', 'gnome', 'doubleSelection', 'damerau', 'indel'],
+  nlogn: ['merge', 'quick', 'heap', 'timsort', 'dijkstra', 'prim', 'kruskal', 'binaryPairs', 'knapGreedy', 'priorityQueue', 'quickHoare'],
+  linear: ['counting', 'radix', 'linear', 'twoPointer', 'hashPairs', 'bfs', 'dfs', 'kahn', 'unionFind', 'kmp', 'rabinKarp', 'stack', 'queue', 'boyerMoore', 'zalgo', 'clock', 'lifo'],
+  log: ['binary', 'exponential', 'interpolation', 'ternary', 'fibonacci'],
 };
 want.stable.forEach((id) => ok(FACTS[id]['fp:stable'] === true && ALGOS[id].cx.stable === 'yes', `${id} should be stable`));
 want.unstable.forEach((id) => ok(FACTS[id]['fp:stable'] === false && ALGOS[id].cx.stable === 'no', `${id} should be unstable`));
@@ -274,6 +331,17 @@ ok(FACTS.knapBrute.growth === 'exp', 'brute-force knapsack should measure expone
 ok(FACTS.quick['x:equal'] === 'n2', 'Lomuto quicksort should go quadratic on all-equal keys');
 ok(FACTS.merge.depth === 'log' && FACTS.quick.depth === 'log' && FACTS.dfs.depth === 'n', 'recursion depth classes');
 ok(FACTS.merge.space === 'n' && FACTS.heap.space === '1' && FACTS.edit.space === 'n2', 'space classes');
+// the look-alikes: what tells each one from its nearest relative
+['binsertion', 'cocktail', 'gnome'].forEach((id) => ok(FACTS[id]['fp:adaptive'], `${id} should be adaptive`));
+ok(FACTS.binsertion['x:sorted'] === 'nlogn' && FACTS.insertion['x:sorted'] === 'n', 'binary insertion pays n log n comparisons on sorted input; insertion sort is linear');
+ok(FACTS.cocktail['x:turtle'] === 'n' && FACTS.bubble['x:turtle'] === 'n2', 'a turtle costs cocktail sort one sweep and bubble sort n passes');
+ok(FACTS.gnome['x:looks'] === 'two looks per move' && FACTS.insertion['x:looks'] === 'one look per move', 'gnome sort compares twice per swap, insertion sort once');
+ok(FACTS.quickHoare['x:equal'] === 'nlogn' && FACTS.quickHoare.depth === 'log', 'Hoare partition should stay n log n (and log deep) on all-equal keys');
+ok(FACTS.ternary['x:first'] === 'off-centre' && FACTS.binary['x:first'] === 'the middle' && FACTS.fibonacci['x:grow'] === 'same slot' && FACTS.ternary['x:grow'] === 'moved', 'first-probe positions of binary / ternary / Fibonacci search');
+ok(FACTS.boyerMoore['x:baaa'] === 'steady' && FACTS.horspool['x:baaa'] === 'grinds', 'the good-suffix rule should rescue Boyer–Moore on "baa…a"');
+ok(FACTS.zalgo['fp:backtracks'] === false && FACTS.zalgo['x:aaab'] === 'steady' && FACTS.zalgo['x:everywhere'] === 'steady', 'the Z-algorithm should be linear and never back up');
+ok(FACTS.clock['x:order'] === 'A' && FACTS.lru['x:order'] === 'D', 'CLOCK forgets the order of use; LRU does not');
+ok(FACTS.damerau['x:swaps'] === 'tiny' && FACTS.edit['x:swaps'] === 'partial' && FACTS.indel['x:scattered'] === 'partial', 'swap and substitution tests for the edit-distance family');
 
 // ------------------------------------------------------------ cases
 section('3. case files');
@@ -285,18 +353,19 @@ for (const c of CASES) {
   c.suspects.forEach((id) => ok(ALGOS[id].domain === dom, `${c.id}: suspect ${id} is from another domain`));
   // every name and alias must point to exactly one suspect
   const seen = new Map();
-  for (const id of c.suspects) for (const n of [ALGOS[id].name, ...ALGOS[id].aliases]) {
+  for (const id of c.suspects) for (const n of [ALGOS[id].name, ...ALGOS[id].aliases, ...(c.names?.[id] ? [c.names[id]] : [])]) {
     const k = norm(n);
     ok(!seen.has(k) || seen.get(k) === id, `${c.id}: alias "${n}" is ambiguous (${seen.get(k)} / ${id})`);
     seen.set(k, id);
   }
   for (const culprit of culprits) {
-    ok(ALGOS[culprit].witness.length >= 3, `${c.id}: ${culprit} needs 3+ witness statements`);
+    if (c.rank === 'commissioner') ok(c.witness?.truths.length >= 2 && c.witness?.herrings.length >= 2, `${c.id}: needs 2+ true lines and 2+ red herrings`);
+    else ok(ALGOS[culprit].witness.length >= 3, `${c.id}: ${culprit} needs 3+ witness statements`);
     // all six clues together can strike off every other suspect
     for (const s of c.suspects) if (s !== culprit) ok(contradictions(FACTS[s], FACTS[culprit]).length > 0, `${c.id}: nothing in the evidence separates ${s} from ${culprit}`);
     // footage renders, a few times
     for (let k = 0; k < 15; k++) {
-      const f = DOMAINS[dom].footage(ALGOS[culprit], makeRng(100 + k));
+      const f = DOMAINS[dom].footage(ALGOS[culprit], makeRng(100 + k), labOpts(c));
       ok(f.frames.length > 3 && f.frames.length <= 260, `${c.id}: footage has ${f.frames.length} frames`);
       const last = f.frames[f.frames.length - 1];
       if (dom === 'sort') ok(last.a.every((x, i) => !i || last.a[i - 1] <= x), `${c.id}: footage does not end sorted`);
@@ -304,8 +373,86 @@ for (const c of CASES) {
   }
 }
 for (const rank of ['rookie', 'detective', 'chief']) ok(CASES.filter((c) => c.rank === rank).length >= 6, `${rank}: too few cases`);
+ok(RANKS.map((r) => r.id).join() === 'rookie,detective,chief,commissioner,mixed' && RANKS.find((r) => r.id === 'commissioner').mult === 4, 'desks: rookie, detective, chief, commissioner (×4), mixed');
+ok(casesForRank('mixed').length === CASES.length, 'the mixed desk should deal every case');
 const ids = CASES.map((c) => c.id);
 ok(new Set(ids).size === ids.length, 'case ids must be unique');
+
+// ------------------------------------------------------------ commissioner desk
+section('4. commissioner desk: look-alikes, red herrings, no single telling clue');
+ok(HARD.length >= 10 && HARD.length <= 12, `commissioner: ${HARD.length} cases (want 10–12)`);
+const STOP = new Set(['the', 'a', 'an', 'of', 'on', 'in', 'at', 'to', 'and', 'for']);
+const words = (str) => str.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+/** Smallest set of fact-bearing clues that strikes every other suspect (null if none does). */
+function minCover(units, others) {
+  for (let size = 1; size <= units.length; size++) {
+    let found = null;
+    const rec = (start, pick) => {
+      if (found) return;
+      if (pick.length === size) { if (new Set(pick.flatMap((u) => u.strikes)).size === others.length) found = pick; return; }
+      for (let i = start; i < units.length; i++) rec(i + 1, [...pick, units[i]]);
+    };
+    rec(0, []);
+    if (found) return found;
+  }
+  return null;
+}
+const covers = [];
+for (const c of HARD) {
+  const culprit = c.culprit;
+  ok(!!culprit && !c.culprits, `${c.id}: needs one fixed culprit`);
+  ok(c.suspects.includes(culprit), `${c.id}: the culprit is not in the line-up`);
+  ok(c.suspects.length >= 6 && c.suspects.length <= 8 && new Set(c.suspects).size === c.suspects.length, `${c.id}: line-up of ${c.suspects.length} (want 6–8 distinct suspects)`);
+  const a = ALGOS[culprit], d = DOMAINS[a.domain], F = FACTS[culprit];
+  const others = c.suspects.filter((s) => s !== culprit);
+  // experiments: known ids, pickable with one digit, and not a repeat of the timing lab
+  const exps = experimentsFor(c, d);
+  ok(exps.every(Boolean), `${c.id}: unknown experiment in ${c.experiments}`);
+  ok(exps.length >= 3 && exps.length <= 9, `${c.id}: ${exps.length} experiments (want 3–9)`);
+  if (c.timing) {
+    ok(a.domain === 'sort' && allExperiments(d).some((x) => x.id === c.timing), `${c.id}: timing shape "${c.timing}" is not a sort input shape`);
+    ok(!exps.some((x) => x?.id === c.timing), `${c.id}: experiment "${c.timing}" would repeat the timing lab`);
+  }
+  // what the game actually shows for this case is exactly what facts.js claims
+  for (const [k, v] of Object.entries(c.shown)) ok(F[k] === v, `${c.id}: the board would show ${k} = ${v}, facts.js says ${F[k]}`);
+  // the full evidence leaves only the culprit; no single clue does
+  const units = clueUnits(c, d, F).map((u) => {
+    const facts = Object.fromEntries(u.keys.map((k) => [k, F[k]]));
+    ok(u.keys.length > 0 && u.keys.every((k) => k in c.shown), `${c.id}: ${u.label} reveals facts the game never shows (${u.keys})`);
+    return { ...u, strikes: others.filter((s) => contradictions(FACTS[s], facts).length) };
+  });
+  for (const s of others) ok(units.some((u) => u.strikes.includes(s)), `${c.id}: no clue on offer strikes ${s}`);
+  for (const u of units) ok(u.strikes.length < others.length, `${c.id}: the ${u.label} alone strikes every other suspect`);
+  const cover = minCover(units, others);
+  ok(cover && cover.length >= 2, `${c.id}: solvable with ${cover ? cover.length : 'no'} fact-bearing clue(s)`);
+  covers.push({ c, cover });
+  // the witness: two honest pools; a red herring is true of the culprit and of at least one other suspect in the line-up
+  const lines = [...c.witness.truths, ...c.witness.herrings.map((h) => h.text)];
+  ok(new Set(lines).size === lines.length, `${c.id}: duplicate witness lines`);
+  for (const h of c.witness.herrings) {
+    ok(h.text && h.why && Array.isArray(h.alsoTrueOf) && h.alsoTrueOf.length >= 1, `${c.id}: red herring "${h.text}" needs text, why and alsoTrueOf`);
+    for (const s of h.alsoTrueOf) ok(c.suspects.includes(s) && s !== culprit, `${c.id}: red herring "${h.text}" points at ${s}, who is not another suspect in the line-up`);
+    for (const [k, v] of Object.entries(h.facts ?? {})) {
+      for (const s of [culprit, ...h.alsoTrueOf]) ok(FACTS[s]?.[k] === v, `${c.id}: red herring "${h.text}" claims ${k} = ${v}, but ${s} measures ${FACTS[s]?.[k]}`);
+    }
+  }
+  ok(c.witness.herrings.some((h) => h.facts), `${c.id}: at least one red herring should rest on measured facts`);
+  // look-alikes shown in the report are suspects, and each can be struck off
+  for (const l of c.lookalikes) ok(others.includes(l.id) && l.why, `${c.id}: look-alike ${l.id} is not another suspect`);
+  // titles: no suspect's name or alias, in whole or in part
+  const title = words(c.title).filter((w) => !STOP.has(w));
+  for (const s of c.suspects) for (const n of [ALGOS[s].name, ...ALGOS[s].aliases, ...(c.names?.[s] ? [c.names[s]] : [])]) {
+    const hit = words(n).filter((w) => !STOP.has(w) && title.includes(w));
+    ok(hit.length === 0, `${c.id}: title "${c.title}" contains "${hit}" from ${s}'s name "${n}"`);
+    ok(norm(n).length < 4 || !norm(c.title).includes(norm(n)), `${c.id}: title "${c.title}" contains the name "${n}"`);
+  }
+}
+ok(new Set(HARD.map((c) => c.title)).size === HARD.length, 'commissioner titles must be unique');
+ok(covers.some(({ cover }) => cover && cover.length >= 3), 'at least one commissioner case should need three fact-bearing clues');
+for (const { c, cover } of covers) console.log(`  ${c.id.padEnd(18)} ${ALGOS[c.culprit].name.padEnd(30)} needs ${cover ? cover.length : '∞'}: ${cover ? cover.map((u) => u.id).join(' + ') : '—'}`);
+// no clue should hold up the main thread
+console.log(`  slowest clues: ${[...clueMs].sort((x, y) => y.ms - x.ms).slice(0, 8).map((m) => `${m.c} ${m.label} ${m.ms.toFixed(0)} ms`).join(' · ')}`);
+for (const m of clueMs) ok(m.ms < 400, `${m.c}: ${m.label} took ${m.ms.toFixed(0)} ms (limit 400)`);
 
 console.log(`\n${checks} checks, ${failures} failed`);
 console.log(failures ? 'FAIL' : 'PASS');
