@@ -51,6 +51,9 @@ a { color: inherit; }
 .sh-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sh-nav a { font: 19px var(--hand); text-decoration: none; padding: 4px 10px; color: var(--pencil); }
 .sh-nav a:hover, .sh-nav a.on { color: var(--ink); background: linear-gradient(transparent 55%, rgba(255, 210, 63, .7) 55%, rgba(255, 210, 63, .7) 88%, transparent 88%); }
+.sh-visits { font: 17px var(--hand); color: var(--pencil); padding: 3px 10px; border: 1.5px dashed var(--pencil); border-radius: 999px; white-space: nowrap; }
+.sh-visits i { font-style: normal; }
+.sh-visits b { font: 700 13px var(--pixel); color: var(--ink); margin-right: 2px; }
 .sh-gh { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink) !important; box-shadow: 3px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
 .sh-gh:hover { transform: translate(-1px, -1px); box-shadow: 4px 5px 0 var(--ink); background: #fff !important; }
 
@@ -181,6 +184,9 @@ body.in-game .nf { background: #0b0c11; color: #9aa0b4; font: 14px var(--mono); 
   .sh-by { display: none; }
   .sh-nav { flex-wrap: nowrap; gap: 4px; }
   .sh-gh span { display: none; }
+  .sh { gap: 8px; }
+  .sh-nav a { white-space: nowrap; padding: 4px 6px; }
+  .sh-visits { font-size: 15px; padding: 2px 8px; }
   .hero-coffee, .hero-star { display: none; }
   .hero-label { left: 0; }
   .sec-head { flex-direction: column; gap: 4px; }
