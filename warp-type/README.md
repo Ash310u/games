@@ -3,6 +3,8 @@
 A pixel space typing test. Type the words on screen; every word you finish is an
 obstacle your ship dodges, every wrong word is a hit.
 
+Run the arcade from the repo root (`npm run dev`) and open `#/warp-type`.
+
 ## How it plays
 
 - **Correct word**: the ship swerves or barrel-rolls past the obstacle. Every 5th clean word in a row fires a laser.
@@ -20,12 +22,8 @@ obstacle your ship dodges, every wrong word is a hit.
 | `ctrl+backspace` | clear the current word |
 | `enter` | next run (on results) |
 
-Typing goes through a hidden, always-focused input so keyboard-shortcut
-extensions like Vimium don't fire while you play.
+## Files
 
-## Develop
-
-```bash
-npm install
-npm run dev
-```
+- `useWarpGame.js`: Warp Type rules (shields, checkpoints, pace) on top of the shared `typing-core` session.
+- `game/`: the canvas engine, sprites and pixel font.
+- `components/`: canvas, stats panel, options dock, results.
