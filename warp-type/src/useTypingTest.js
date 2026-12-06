@@ -140,6 +140,7 @@ export function useTypingTest(cfg, engineRef) {
   const onKey = useCallback((e) => {
     const st = ref.current;
     if (e.key === 'Tab') { e.preventDefault(); restart(); return; }
+    if (e.key === 'Enter' && e.shiftKey && st.status === 'running') { e.preventDefault(); finish('stopped'); return; }
     if (e.key === 'Escape') {
       e.preventDefault();
       if (st.status === 'running') finish('stopped'); else restart();

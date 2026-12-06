@@ -32,7 +32,7 @@ export default function ConfigBar({ cfg, set }) {
       </div>
       <div className="grp keys">
         <span><kbd>tab</kbd> restart</span>
-        <span><kbd>esc</kbd> stop</span>
+        <span><kbd>esc</kbd> / <kbd>shift</kbd>+<kbd>enter</kbd> stop</span>
       </div>
     </nav>
   );
