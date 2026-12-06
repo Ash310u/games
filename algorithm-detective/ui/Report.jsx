@@ -1,8 +1,8 @@
 import { ALGOS } from '../algos/registry.js';
 import { FACTS } from '../algos/facts.js';
 import { SPACE, DEPTH } from '../engine/classify.js';
-import { contradictions } from '../evidence/index.js';
-import { KINDS, KIND_LABEL } from '../logic.js';
+import { DOMAINS, allExperiments, contradictions } from '../evidence/index.js';
+import { KINDS, KIND_LABEL, suspectName } from '../logic.js';
 import { growthWord, memoryVerdict } from './Notes.jsx';
 
 const FP_NAMES = {
@@ -16,7 +16,7 @@ const FP_NAMES = {
   stalest: 'evicts the stalest', scanResistant: 'scan-resistant', belady: "Belady's anomaly",
   lifo: 'LIFO', fifo: 'FIFO', byValue: 'by value',
 };
-const names = (ids) => ids.map((id) => ALGOS[id].name).join(', ');
+const names = (def, ids) => ids.map((id) => suspectName(def, id)).join(', ');
 
 function fpSummary(facts) {
   return Object.entries(facts).filter(([k, v]) => k.startsWith('fp:') && v !== null)
@@ -24,29 +24,35 @@ function fpSummary(facts) {
 }
 
 /** What each clue said (or would have said), and whom it ruled out. */
-function clueRows(cs, struck, domain) {
+function clueRows(cs, struck, experiments) {
   const F = FACTS[cs.culprit];
   const ruledBy = (pred) => cs.def.suspects.filter((s) => struck[s] && pred(struck[s]));
   return KINDS.map((k, i) => {
     const e = cs.opened[k];
     let said, would, out = [];
-    if (k === 'witness') { said = `“${cs.witness[0]}”`; would = `“${ALGOS[cs.culprit].witness[0]}”`; }
+    if (k === 'witness') {
+      said = cs.herring ? cs.witness.map((l) => `“${l}”`).join(' ') : `“${cs.witness[0]}”`;
+      would = cs.herring ? `${cs.witness.map((l) => `“${l}”`).join(' ')} (one of them a red herring)` : `“${ALGOS[cs.culprit].witness[0]}”`;
+    }
     if (k === 'footage') { said = 'the replay showed the method step by step'; would = 'the method itself, step by step'; }
     if (k === 'timing') {
-      said = e?.data && `×${e.data.ratio.toFixed(2)} per doubling: ${growthWord(e.data.cls).toLowerCase()}`;
-      would = `${growthWord(F.growth).toLowerCase()} growth`;
+      // look-alike cases may time a particular input shape; say which
+      const shape = cs.def.timing && cs.def.timing !== 'random' ? cs.def.timing : null;
+      const on = shape ? ` (input: ${allExperiments(DOMAINS[ALGOS[cs.culprit].domain]).find((x) => x.id === shape).label.toLowerCase()})` : '';
+      said = e?.data && `×${e.data.ratio.toFixed(2)} per doubling${on}: ${growthWord(e.data.cls).toLowerCase()}`;
+      would = `${growthWord(shape ? F[`x:${shape}`] : F.growth).toLowerCase()} growth${on}`;
     }
     if (k === 'memory') {
       const v = e?.data && memoryVerdict(e.data);
       said = v && `${v.space}; ${v.depth}`;
-      would = `${SPACE[F.space]}; ${DEPTH[F.depth]}`;
+      would = `${cs.herring && F.space === '1' ? 'extra space that stays flat as the input grows' : SPACE[F.space]}; ${DEPTH[F.depth]}`;
     }
     if (k === 'fingerprints') { said = e && fpSummary(F); would = fpSummary(F); }
     if (k === 'interrogation') {
-      if (cs.experiments.length) said = cs.experiments.map((r) => `${domain.experiments.find((x) => x.id === r.id).label}: ${r.data.cls}`).join(' · ');
+      if (cs.experiments.length) said = cs.experiments.map((r) => `${experiments.find((x) => x.id === r.id).label}: ${r.data.cls}`).join(' · ');
       // the single most telling experiment
       let best = null, bestN = -1;
-      for (const x of domain.experiments) {
+      for (const x of experiments) {
         const f = { [`x:${x.id}`]: F[`x:${x.id}`] };
         const n = cs.def.suspects.filter((s) => s !== cs.culprit && contradictions(FACTS[s], f).length).length;
         if (n > bestN) { best = x; bestN = n; }
@@ -58,9 +64,9 @@ function clueRows(cs, struck, domain) {
   });
 }
 
-export default function Report({ cs, struck, domain, points, onNext }) {
+export default function Report({ cs, struck, experiments, points, onNext }) {
   const culprit = ALGOS[cs.culprit];
-  const rows = clueRows(cs, struck, domain);
+  const rows = clueRows(cs, struck, experiments);
   const look = cs.def.lookalikes.filter((l) => l.id !== cs.culprit);
   const solved = cs.result === 'solved';
   return (
@@ -86,7 +92,7 @@ export default function Report({ cs, struck, domain, points, onNext }) {
                   <div>
                     <span className="ad-trail-k">{KIND_LABEL[r.k]}{r.opened ? '' : ' (not examined)'}</span>
                     <span className="ad-trail-s">{r.opened ? r.said : `would have shown: ${r.would}`}</span>
-                    {r.out.length > 0 && <span className="ad-trail-out">ruled out {names(r.out)}</span>}
+                    {r.out.length > 0 && <span className="ad-trail-out">ruled out {names(cs.def, r.out)}</span>}
                   </div>
                 </li>
               ))}
@@ -102,7 +108,7 @@ export default function Report({ cs, struck, domain, points, onNext }) {
                   const a = ALGOS[l.id];
                   return [
                     <tr key={l.id} className={`ad-cx-main${l.id === cs.culprit ? ' culprit' : ''}`}>
-                      <th>{a.name}</th>
+                      <th>{suspectName(cs.def, l.id)}</th>
                       <td>{a.cx.best}</td><td>{a.cx.avg}</td><td>{a.cx.worst}</td><td>{a.cx.space}</td><td>{a.cx.stable}</td>
                     </tr>,
                     <tr key={`${l.id}-why`} className={`ad-cx-why${l.id === cs.culprit ? ' culprit' : ''}`}>
@@ -112,6 +118,11 @@ export default function Report({ cs, struck, domain, points, onNext }) {
                 })}
               </tbody>
             </table>
+            {cs.herring && (
+              <p className="ad-herring">
+                <b>The red herring{cs.opened.witness ? '' : ' (the witness would have said)'}:</b> “{cs.herring.text}” True of {culprit.name}, and just as true of {names(cs.def, cs.herring.alsoTrueOf)}. {cs.herring.why}
+              </p>
+            )}
           </div>
         </div>
         <button className="ad-report-foot" onClick={onNext}><kbd>Enter</kbd> next case · <kbd>Shift</kbd>+<kbd>Enter</kbd> end the shift</button>
