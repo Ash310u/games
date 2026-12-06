@@ -30,12 +30,17 @@ export const searchDomain = {
   id: 'search',
   unit: 'probes (array reads)',
 
-  footage(algo, rng) {
+  footage(algo, rng, opts = {}) {
     const n = 12;
     const set = new Set();
     while (set.size < n) set.add(2 + randInt(rng, 97));
     const a = [...set].sort((x, y) => x - y);
-    const x = a[2 + randInt(rng, n - 3)];
+    let x = a[2 + randInt(rng, n - 3)];
+    if (opts.hard) {
+      // look-alike cases: skip targets found on the first or second look, so there is a method to watch
+      const probes = (v) => { const dry = new Tracer(); algo.run(a, v, dry); return dry.get('probe'); };
+      for (let k = 0; k < n && probes(x) < 3; k++) x = a[(a.indexOf(x) + 1) % n];
+    }
     const t = new Tracer({ record: true });
     t.snap({ a: [...a], hl: [], msg: `wanted: ${x}`, range: [0, n - 1] });
     const at = algo.run(a, x, t);
@@ -98,8 +103,29 @@ export const searchDomain = {
     { id: 'unsorted', label: 'Shuffled list', desc: 'does it still find things?' },
   ],
 
+  /** Offered only by cases that list them (the look-alike desk). */
+  extraExperiments: [
+    { id: 'first', label: 'Where is the first look?', desc: 'sorted list of 1,000: the very first slot it reads' },
+    { id: 'grow', label: 'Add 500 items at the end', desc: 'same target: does the first look move?' },
+  ],
+
   interrogate(algo, id) {
     return memo(`${algo.id}:x:${id}`, () => {
+      if (id === 'first' || id === 'grow') {
+        const big = uniform(1500, makeRng(31));
+        const small = big.slice(0, 1000);
+        const x = small[800];
+        const firstOf = (a) => { const t = new Tracer({ keep: true }); algo.run(a, x, t); return t.log[0]; };
+        const p = firstOf(small);
+        if (id === 'first') {
+          const pct = (p / 999) * 100;
+          const cls = pct < 5 ? 'the front' : pct > 45 && pct < 55 ? 'the middle' : 'off-centre';
+          return { custom: [['list', '1,000 sorted items'], ['first slot read', `${fmt(p)} (${pct.toFixed(0)}% of the way in)`]], cls, verdict: `first look at slot ${fmt(p)}: ${cls}` };
+        }
+        const q = firstOf(big);
+        const cls = p === q ? 'same slot' : 'moved';
+        return { custom: [['first look, 1,000 items', `slot ${fmt(p)}`], ['first look, 1,500 items', `slot ${fmt(q)}`]], cls, verdict: p === q ? `still slot ${fmt(p)}: the first look ignored the longer list` : `moved from slot ${fmt(p)} to slot ${fmt(q)}` };
+      }
       if (id === 'unsorted') {
         const rng = makeRng(21);
         let found = 0;
