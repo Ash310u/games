@@ -43,6 +43,13 @@ export const GAMES = [
     tags: ['typing', 'vocabulary'],
     load: () => import('./word-chain/index.js'),
   },
+  {
+    slug: 'constellation',
+    title: 'Constellation',
+    blurb: 'Numbered stars flash for a moment, then the numbers disappear. Connect them in order from memory.',
+    tags: ['memory', 'spatial'],
+    load: () => import('./constellation/index.js'),
+  },
 ];
 
 export function findGame(slug) {
