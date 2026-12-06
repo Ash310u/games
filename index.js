@@ -57,6 +57,13 @@ export const GAMES = [
     tags: ['reflex', 'keyboard'],
     load: () => import('./key-pop/index.js'),
   },
+  {
+    slug: 'mirror-type',
+    title: 'Mirror Type',
+    blurb: 'A typing test where the text is mirrored, flipped or upside down. Type it the right way round.',
+    tags: ['typing', 'perception'],
+    load: () => import('./mirror-type/index.js'),
+  },
 ];
 
 export function findGame(slug) {
