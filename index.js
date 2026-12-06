@@ -50,6 +50,13 @@ export const GAMES = [
     tags: ['memory', 'spatial'],
     load: () => import('./constellation/index.js'),
   },
+  {
+    slug: 'key-pop',
+    title: 'Key Pop',
+    blurb: 'Letters pop up all over the screen with a closing ring. Hit each key before its ring closes.',
+    tags: ['reflex', 'keyboard'],
+    load: () => import('./key-pop/index.js'),
+  },
 ];
 
 export function findGame(slug) {
