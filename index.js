@@ -93,6 +93,13 @@ export const GAMES = [
     load: () => import('./weak-keys/index.js'),
   },
   {
+    slug: 'listen-type',
+    title: 'Listen & Type',
+    blurb: 'The browser reads a sentence aloud and you type what you hear. Ears and fingers, together.',
+    tags: ['typing', 'listening'],
+    load: () => import('./listen-type/index.js'),
+  },
+  {
     slug: 'n-back',
     title: 'N-Back',
     blurb: 'Squares light up one by one. Press when the current one matches the one N steps back. Adapts to you.',
