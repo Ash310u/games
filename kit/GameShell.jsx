@@ -8,6 +8,8 @@ import './kit.css';
  * toggle, a centred stage and key hints. All keyboard input arrives through
  * onKey (routed via a hidden focused input, so extensions like Vimium stay quiet).
  */
+const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
 export default function GameShell({ title, accent = '#7c8cff', backHref, stats = [], onKey, hints = [], children, className = '' }) {
   const [focused, setFocused] = useState(false);
   const [sound, setSound] = useSound();
@@ -40,7 +42,7 @@ export default function GameShell({ title, accent = '#7c8cff', backHref, stats =
       <main className="gk-stage">{children}</main>
       <footer className="gk-foot">
         {hints.map((h, i) => <span key={i}>{h}</span>)}
-        {!focused && <span className="gk-unfocused">click anywhere to focus</span>}
+        {!focused && <span className="gk-unfocused">{coarse ? 'tap ⌨ to type' : 'click anywhere to focus'}</span>}
       </footer>
     </div>
   );

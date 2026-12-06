@@ -1,5 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 
+const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
 const Word = memo(function Word({ i, word, input, past, current }) {
   const n = Math.max(word.length, input ? input.length : 0);
   const chars = [];
@@ -69,7 +71,7 @@ export default function TypingTape({ st, focused = true, anchor = 0.4, className
         <div className="tc-strip" ref={strip}>{items}</div>
         <div ref={caret} className={`tc-caret ${st.status === 'idle' ? 'blink' : ''}`} />
       </div>
-      {!focused && <div className="tc-focus-msg">click here to focus</div>}
+      {!focused && <div className="tc-focus-msg">{coarse ? 'tap here to type' : 'click here to focus'}</div>}
     </div>
   );
 }
