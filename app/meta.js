@@ -1,0 +1,20 @@
+// Site-only details for each game: accent colour and how long a round takes.
+export const META = {
+  'warp-type': { accent: '#ffec27', round: '1–2 min' },
+  'echo-grid': { accent: '#5eead4', round: '~2 min' },
+  'ghost-keys': { accent: '#f59e0b', round: '~1 min' },
+  'cipher-rush': { accent: '#c084fc', round: '2–3 min' },
+  'next-in-line': { accent: '#fb7185', round: '~2 min' },
+  'word-chain': { accent: '#34d399', round: '~1 min' },
+  constellation: { accent: '#818cf8', round: '~2 min' },
+  'key-pop': { accent: '#f43f5e', round: '~1 min' },
+  'mirror-type': { accent: '#60a5fa', round: '30–60 s' },
+  'color-clash': { accent: '#ef4444', round: '60 s' },
+  'key-maze': { accent: '#facc15', round: '2–3 min' },
+};
+
+export const GITHUB_PROFILE = 'https://github.com/ash310u';
+export const GITHUB_REPO = 'https://github.com/Ash310u/games';
+export const HANDLE = '@ash310u';
+
+export const meta = (slug) => META[slug] ?? { accent: '#7c8cff', round: '~1 min' };
