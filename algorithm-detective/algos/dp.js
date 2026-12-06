@@ -172,6 +172,59 @@ export function longestCommonSubstring(a, b, t) {
   return best;
 }
 
+/**
+ * Damerau–Levenshtein (optimal string alignment): Levenshtein's three moves
+ * plus a fourth — swapping two neighbouring letters counts as one edit.
+ */
+export function damerau(a, b, t) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  t.alloc((n + 1) * (m + 1));
+  const V = tableView(t, n + 1, m + 1);
+  for (let i = 0; i <= n; i++) { dp[i][0] = i; t.op('cell'); if (V) V.tab[i][0] = i; }
+  for (let j = 0; j <= m; j++) { dp[0][j] = j; t.op('cell'); if (V) V.tab[0][j] = j; }
+  if (V) V.snap(null, [], 'edges: turning a prefix into "" costs its length');
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      t.op('cell'); t.op('diag'); t.op('up'); t.op('left'); t.op('cmp', 2); t.op('min');
+      const same = a[i - 1] === b[j - 1];
+      let best = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (same ? 0 : 1));
+      const deps = [[i - 1, j - 1], [i - 1, j], [i, j - 1]];
+      let swapped = false;
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        t.op('cmp'); t.op('jump');
+        deps.push([i - 2, j - 2]);
+        if (dp[i - 2][j - 2] + 1 < best) { best = dp[i - 2][j - 2] + 1; swapped = true; }
+      }
+      dp[i][j] = best;
+      if (V) { V.tab[i][j] = best; V.snap([i, j], deps, swapped ? `'${a[i - 2]}${a[i - 1]}' is '${b[j - 2]}${b[j - 1]}' swapped: two cells back + 1 = ${best}` : same ? `'${a[i - 1]}' = '${b[j - 1]}': min(diag, up+1, left+1) = ${best}` : `'${a[i - 1]}' ≠ '${b[j - 1]}': 1 + min of three neighbours = ${best}`); }
+    }
+  }
+  t.free((n + 1) * (m + 1));
+  return dp[n][m];
+}
+
+/** Indel distance: insertions and deletions only (no substitution), i.e. n + m − 2·LCS. */
+export function indelDistance(a, b, t) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  t.alloc((n + 1) * (m + 1));
+  const V = tableView(t, n + 1, m + 1);
+  for (let i = 0; i <= n; i++) { dp[i][0] = i; t.op('cell'); if (V) V.tab[i][0] = i; }
+  for (let j = 0; j <= m; j++) { dp[0][j] = j; t.op('cell'); if (V) V.tab[0][j] = j; }
+  if (V) V.snap(null, [], 'edges: turning a prefix into "" costs its length');
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      t.op('cell'); t.op('cmp');
+      const same = a[i - 1] === b[j - 1];
+      if (same) { t.op('diag'); dp[i][j] = dp[i - 1][j - 1]; } else { t.op('up'); t.op('left'); t.op('min'); dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1]); }
+      if (V) { V.tab[i][j] = dp[i][j]; V.snap([i, j], same ? [[i - 1, j - 1]] : [[i - 1, j], [i, j - 1]], same ? `'${a[i - 1]}' matches: copy the diagonal = ${dp[i][j]}` : `no match: 1 + min(up, left) = ${dp[i][j]}`); }
+    }
+  }
+  t.free((n + 1) * (m + 1));
+  return dp[n][m];
+}
+
 /** Hamming distance: positions that differ. Only defined for equal lengths (returns null otherwise). */
 export function hamming(a, b, t) {
   if (a.length !== b.length) return null;
