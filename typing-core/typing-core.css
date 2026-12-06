@@ -32,4 +32,16 @@
   position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0;
   border: 0; padding: 0; margin: 0; resize: none; overflow: hidden;
   pointer-events: none; caret-color: transparent; color: transparent; background: transparent;
+  font-size: 16px; /* iOS zooms into inputs smaller than 16px */
+}
+.tc-tap-to-type {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1000; transform: translateX(-50%);
+  padding: 12px 20px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--tc-caret, #ffec27); color: #0b0c11; font: 600 15px system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: tc-tap-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tc-tap-pulse { 50% { transform: translateX(-50%) scale(1.05); } }
+.tc-tap-to-type.mini {
+  left: auto; right: 14px; transform: none; width: 46px; height: 46px; padding: 0;
+  font-size: 20px; opacity: .85; animation: none;
 }
