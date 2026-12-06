@@ -113,3 +113,86 @@ export function horspool(text, pat, t) {
   t.free(256);
   return found;
 }
+
+// ---------------------------------------------------------------- look-alikes
+
+/**
+ * Boyer–Moore with both rules: compare right to left; on a mismatch shift by
+ * the larger of the bad-character rule and the (strong) good-suffix rule.
+ */
+export function boyerMoore(text, pat, t) {
+  const n = text.length, m = pat.length, eq = charCmp(t, text, pat), found = [];
+  const last = new Map();
+  t.alloc(256);
+  for (let j = 0; j < m; j++) { last.set(pat[j], j); t.op('pre'); }
+  // good-suffix table: shift[j] = how far to slide when pat[j..] matched and pat[j−1] did not
+  const shift = new Array(m + 1).fill(0), bpos = new Array(m + 1).fill(0);
+  t.alloc(2 * (m + 1));
+  let i = m, j = m + 1;
+  bpos[i] = j;
+  while (i > 0) {
+    while (j <= m && pat[i - 1] !== pat[j - 1]) { if (shift[j] === 0) shift[j] = j - i; j = bpos[j]; t.op('pre'); }
+    i--; j--; bpos[i] = j; t.op('pre');
+  }
+  j = bpos[0];
+  for (i = 0; i <= m; i++) { if (shift[i] === 0) shift[i] = j; if (i === j) j = bpos[j]; t.op('pre'); }
+  const ex = { skip: Object.fromEntries([...last].map(([c, at]) => [c, m - 1 - at]).filter(([, d]) => d > 0)) };
+  for (let s = 0; s + m <= n;) {
+    let k = m - 1;
+    while (k >= 0) {
+      const ok = eq(s + k, k);
+      shot(t, text, pat, s, k, ok, found, ok ? `'${pat[k]}' matches (right to left)` : `mismatch at '${text[s + k]}'`, ex);
+      if (!ok) break;
+      k--;
+    }
+    let d;
+    if (k < 0) { found.push(s); shot(t, text, pat, s, -1, true, found, `match at ${s}`, ex); d = shift[0]; } else {
+      const bad = k - (last.has(text[s + k]) ? last.get(text[s + k]) : -1);
+      d = Math.max(1, bad, shift[k + 1]);
+      if (t.record) shot(t, text, pat, s, -1, null, found, `bad letter says ${Math.max(1, bad)}, matched tail says ${shift[k + 1]}: skip ${d}`, ex);
+    }
+    s += d;
+  }
+  t.free(256 + 2 * (m + 1));
+  return found;
+}
+
+/**
+ * Z-algorithm on pattern + separator + text: z[i] = length of the longest
+ * substring starting at i that is also a prefix. A text position whose z
+ * equals m is a match. Inside a known box, values are copied without looking.
+ */
+export function zSearch(text, pat, t) {
+  const n = text.length, m = pat.length, eq = charCmp(t, text, pat), found = [];
+  const L = m + 1 + n;
+  const z = new Array(L).fill(0);
+  t.alloc(L);
+  /** compare s[k] with s[i + k] in the concatenation (position m is the separator, equal to nothing) */
+  const same = (i, k) => {
+    if (k >= m || i + k === m) return false;
+    if (i + k < m) { t.op('pre'); return pat[k] === pat[i + k]; }
+    const ti = i + k - m - 1;
+    const ok = eq(ti, k);
+    shot(t, text, pat, i - m - 1, k, ok, found, ok ? `'${pat[k]}' matches: the prefix match grows to ${k + 1}` : `'${text[ti]}' ≠ '${pat[k]}': z = ${k} here`, { zbox: true });
+    return ok;
+  };
+  let l = 0, r = 0; // the rightmost box [l, r) known to equal a prefix
+  for (let i = 1; i < L; i++) {
+    if (i === m) continue;
+    let k = 0;
+    if (i < r) {
+      if (z[i - l] < r - i) { // strictly inside the box: copy, no comparisons
+        z[i] = z[i - l];
+        if (t.record && i > m) shot(t, text, pat, i - m - 1, -1, null, found, `inside a known box: z = ${z[i]} copied, nothing compared`, { zbox: true });
+        continue;
+      }
+      k = r - i;
+    }
+    while (i + k < L && same(i, k)) k++;
+    z[i] = k;
+    if (i + k > r) { l = i; r = i + k; }
+    if (i > m && k === m) { found.push(i - m - 1); shot(t, text, pat, i - m - 1, -1, true, found, `z = ${m} = pattern length: match at ${i - m - 1}`, { zbox: true }); }
+  }
+  t.free(L);
+  return found;
+}
