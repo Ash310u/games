@@ -64,6 +64,13 @@ export const GAMES = [
     tags: ['typing', 'perception'],
     load: () => import('./mirror-type/index.js'),
   },
+  {
+    slug: 'color-clash',
+    title: 'Color Clash',
+    blurb: 'A colour word printed in the wrong ink. Type the ink colour, not the word, as fast as you can.',
+    tags: ['focus', 'typing'],
+    load: () => import('./color-clash/index.js'),
+  },
 ];
 
 export function findGame(slug) {
