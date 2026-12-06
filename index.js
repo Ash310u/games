@@ -8,6 +8,13 @@ export const GAMES = [
     tags: ['typing', 'pixel art', 'canvas'],
     load: () => import('./warp-type/index.js'),
   },
+  {
+    slug: 'echo-grid',
+    title: 'Echo Grid',
+    blurb: 'Lights flash in a sequence, then go dark. Repeat it from memory with clicks or keys while the grid grows from 3×3 to 9×9.',
+    tags: ['memory', 'sequence'],
+    load: () => import('./echo-grid/index.js'),
+  },
 ];
 
 export function findGame(slug) {
