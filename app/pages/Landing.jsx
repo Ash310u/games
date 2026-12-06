@@ -27,7 +27,6 @@ export default function Landing({ games }) {
             games for that gap: typing, memory and pattern puzzles you can finish before the next
             prompt comes back.
           </p>
-          <p className="hero-note">Not an ADHD game. A your-agents-are-still-running game.</p>
           <div className="hero-cta">
             <button className="btn btn-primary" onClick={random}>Play a random game</button>
             <a className="btn" href="#games">Browse all {games.length} games ↓</a>
