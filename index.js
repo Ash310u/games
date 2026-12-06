@@ -86,6 +86,13 @@ export const GAMES = [
     load: () => import('./schulte-table/index.js'),
   },
   {
+    slug: 'weak-keys',
+    title: 'Weak Keys',
+    blurb: 'Tracks the keys you fumble and writes practice text aimed right at them, with a heatmap of your keyboard.',
+    tags: ['typing', 'practice'],
+    load: () => import('./weak-keys/index.js'),
+  },
+  {
     slug: 'n-back',
     title: 'N-Back',
     blurb: 'Squares light up one by one. Press when the current one matches the one N steps back. Adapts to you.',
