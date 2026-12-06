@@ -369,3 +369,101 @@ export function timSort(a, t, key = ID, opts = {}) {
   v.finish();
   return a;
 }
+
+// ---------------------------------------------------------------- look-alikes
+
+/** Binary insertion sort: binary-search the sorted prefix for the slot, then shift everything right by one. */
+export function binaryInsertionSort(a, t, key = ID) {
+  const v = view(t, a, key);
+  for (let i = 1; i < a.length; i++) {
+    const item = a[i];
+    let l = 0, r = i;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (v.cmpVals(item, a[m], [[i, 'pivot'], [m, 'cmp']], `where does ${key(item)} go? compare with ${key(a[m])}`) < 0) r = m; else l = m + 1;
+    }
+    for (let j = i; j > l; j--) v.write(j, a[j - 1], `shift ${key(a[j - 1])} right`);
+    if (l !== i) v.write(l, item, `insert ${key(item)}`);
+  }
+  v.finish();
+  return a;
+}
+
+/** Cocktail shaker sort: a neighbour-swapping pass to the right, then one back to the left; stops after a clean pass. */
+export function cocktailSort(a, t, key = ID) {
+  const v = view(t, a, key);
+  let lo = 0, hi = a.length - 1;
+  while (lo < hi) {
+    let swapped = false;
+    for (let i = lo; i < hi; i++) if (v.cmp(i, i + 1) > 0) { v.swap(i, i + 1); swapped = true; }
+    v.done(hi);
+    hi--;
+    if (!swapped) { v.show([], 'a full pass with no swaps: stop early'); break; }
+    swapped = false;
+    for (let i = hi; i > lo; i--) if (v.cmp(i - 1, i) > 0) { v.swap(i - 1, i); swapped = true; }
+    v.done(lo);
+    lo++;
+    if (!swapped) { v.show([], 'a full pass with no swaps: stop early'); break; }
+  }
+  v.finish();
+  return a;
+}
+
+/** Gnome sort: one position, no inner loop. In order? step right. Out of order? swap and step left. */
+export function gnomeSort(a, t, key = ID) {
+  const v = view(t, a, key);
+  let pos = 1;
+  while (pos < a.length) {
+    if (pos === 0 || v.cmp(pos - 1, pos) <= 0) pos++;
+    else { v.swap(pos - 1, pos); pos--; }
+  }
+  v.finish();
+  return a;
+}
+
+/** Double selection sort: each round scans what is left for both the smallest and the largest and swaps them to the two ends. */
+export function doubleSelectionSort(a, t, key = ID) {
+  const v = view(t, a, key);
+  let lo = 0, hi = a.length - 1;
+  while (lo < hi) {
+    let mn = lo, mx = lo;
+    for (let j = lo + 1; j <= hi; j++) {
+      if (v.cmp(j, mn) < 0) mn = j;
+      else if (v.cmp(j, mx) > 0) mx = j;
+    }
+    if (mn !== lo) v.swap(lo, mn);
+    if (mx === lo) mx = mn; // the largest was just swapped away from the front
+    if (mx !== hi) v.swap(mx, hi);
+    v.done(lo); v.done(hi);
+    lo++; hi--;
+  }
+  v.finish();
+  return a;
+}
+
+/** Quicksort with Hoare's partition: a random pivot value, two pointers closing in from both ends. */
+export function quickSortHoare(a, t, key = ID) {
+  const v = view(t, a, key);
+  function rec(lo, hi) {
+    t.enter();
+    if (lo < hi) {
+      const p = lo + Math.floor(t.rng() * (hi - lo + 1));
+      if (p !== lo) v.swap(p, lo);
+      const pivot = a[lo];
+      v.show([[lo, 'pivot']], `pivot ${key(pivot)} (picked at random)`);
+      let i = lo - 1, j = hi + 1;
+      for (;;) {
+        do { i++; } while (v.cmpVals(a[i], pivot, [[i, 'cmp'], [lo, 'pivot']], `from the left: ${key(a[i])} vs pivot ${key(pivot)}`) < 0);
+        do { j--; } while (v.cmpVals(a[j], pivot, [[j, 'cmp'], [lo, 'pivot']], `from the right: ${key(a[j])} vs pivot ${key(pivot)}`) > 0);
+        if (i >= j) break;
+        v.swap(i, j);
+      }
+      rec(lo, j);
+      rec(j + 1, hi);
+    } else if (lo === hi) v.done(lo);
+    t.exit();
+  }
+  rec(0, a.length - 1);
+  v.finish();
+  return a;
+}
