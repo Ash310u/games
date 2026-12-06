@@ -2,11 +2,24 @@
  * The case files. Each case: a culprit (or a pool to pick from), the line-up
  * of suspects for the accusation box, the scene description, the key insight
  * shown when the case is closed, and look-alikes with a one-line "why not".
+ *
+ * Commissioner cases add:
+ *   witness      { truths: [text], herrings: [{ text, alsoTrueOf: [ids], why, facts? }] }
+ *                The statement shows one truth and one red herring: a line that
+ *                is true of the culprit but just as true of the suspects in
+ *                `alsoTrueOf` (and usually said about them). `facts`, when
+ *                given, are measured facts the line rests on; the verifier
+ *                checks they hold for the culprit and for every `alsoTrueOf`.
+ *   experiments  the interrogation experiments on offer (ids from the domain's
+ *                standard + extra lists), chosen so no single one names the culprit
+ *   timing       sorting only: the input shape the timing lab measures (printed on the note)
+ *   names        display names for suspects that need telling apart in this line-up
  */
 export const RANKS = [
   { id: 'rookie', name: 'Rookie', mult: 1, blurb: 'classic sorts and searches' },
   { id: 'detective', name: 'Detective', mult: 2, blurb: 'graphs, counting sorts, two pointers' },
   { id: 'chief', name: 'Chief inspector', mult: 3, blurb: 'DP, string search, caches, hybrids' },
+  { id: 'commissioner', name: 'Commissioner', mult: 4, blurb: 'look-alikes, unreliable witnesses, no easy tells' },
   { id: 'mixed', name: 'Mixed', mult: 0, blurb: 'any case from any desk' },
 ];
 
@@ -15,6 +28,15 @@ const ALL_SORTS = ['bubble', 'insertion', 'selection', 'merge', 'quick', 'heap',
 const SEARCHES = ['linear', 'binary', 'jump', 'interpolation', 'exponential'];
 const TRAVERSALS = ['bfs', 'dfs', 'dijkstra', 'bellmanFord', 'prim', 'kahn'];
 const SORT_SCENE = 'A shuffled list was found, hours later, perfectly sorted. Somebody did it.';
+
+// commissioner line-ups: close relatives, every one of them a plausible way to do the job
+const QUADRATIC_SORTS = ['bubble', 'cocktail', 'insertion', 'binsertion', 'gnome', 'selection', 'doubleSelection'];
+const SORTED_SEARCHES = ['binary', 'ternary', 'fibonacci', 'exponential', 'interpolation', 'jump'];
+const PATTERN_SEARCHES = ['naiveSearch', 'kmp', 'rabinKarp', 'horspool', 'boyerMoore', 'zalgo'];
+const STRING_SCORES = ['edit', 'damerau', 'indel', 'lcs', 'lcsubstr', 'hamming'];
+const SORT_LINEUP_SCENE = 'A list went into the back room shuffled and came out in perfect order. Everyone in the line-up sorts lists for a living.';
+const SEARCH_LINEUP_SCENE = 'A value was looked up in a long sorted ledger, and found. Everyone in the line-up knows their way around a sorted ledger.';
+const STRDP_LINEUP_SCENE = 'Two signatures were compared and the report gave a single number. Six scoring methods could have produced it.';
 
 export const CASES = [
   // ---------------- rookie ----------------
@@ -290,6 +312,275 @@ export const CASES = [
       { id: 'merge', why: 'Also stable n log n with a buffer, but recursive and not adaptive.' },
       { id: 'insertion', why: 'Adaptive and stable, but quadratic on random data.' },
       { id: 'shell', why: 'In place and iterative, but unstable.' },
+    ],
+  },
+
+  // ---------------- commissioner ----------------
+  {
+    id: 'hard-binsertion', rank: 'commissioner', title: 'The Long Night', culprit: 'binsertion',
+    suspects: ['insertion', 'binsertion', 'gnome', 'merge', 'heap', 'shell', 'timsort'],
+    scene: SORT_LINEUP_SCENE,
+    timing: 'sorted', experiments: ['random', 'equal', 'turtle', 'wide', 'halfway'],
+    witness: {
+      truths: [
+        'It took one newcomer at a time and made room for it among those already in order.',
+        'It never needed a second list to work in.',
+      ],
+      herrings: [
+        { text: 'It kept cutting what it was looking at in half.', alsoTrueOf: ['merge', 'timsort'], why: 'It halves its search range to find each newcomer’s slot. Halving is what everyone remembers about merge sort, which halves the list itself (and Timsort binary-searches inside its short runs too).' },
+        { text: 'Equal keys came out in the order they went in.', alsoTrueOf: ['insertion', 'gnome', 'merge', 'timsort'], facts: { 'fp:stable': true }, why: 'Its search stops after the last equal key, so ties keep their order. Stability is the calling card of merge sort and plain insertion sort.' },
+      ],
+    },
+    insight: 'Binary insertion sort: binary-search the sorted front for each newcomer’s slot (about log n comparisons), then shift everything after it one place right. The comparisons add up to n log n, so even sorted input measures n log n rather than linear; on random input the shifting still makes it quadratic. In place, iterative, stable.',
+    lookalikes: [
+      { id: 'insertion', why: 'Finds the slot by walking, so sorted input costs it one look per item: linear, not n log n.' },
+      { id: 'timsort', why: 'Same fingerprints, and it uses binary insertion inside short runs, but it merges runs through a buffer: n log n on random keys, linear on sorted ones.' },
+      { id: 'merge', why: 'n log n on sorted input too, but recursive, with an n-sized buffer, and still n log n on random keys.' },
+      { id: 'shell', why: 'In place, iterative and n log n on sorted input, but unstable, and it stays near n log n on random keys.' },
+    ],
+  },
+  {
+    id: 'hard-cocktail', rank: 'commissioner', title: 'Rain on Canal Street', culprit: 'cocktail', suspects: QUADRATIC_SORTS,
+    scene: SORT_LINEUP_SCENE,
+    timing: 'turtle', experiments: ['random', 'sorted', 'equal', 'wide', 'halfway'],
+    witness: {
+      truths: [
+        'It only ever swapped next-door neighbours.',
+        'It quit the moment it got through a sweep without a single swap.',
+      ],
+      herrings: [
+        { text: 'Each time it swept to the right, the biggest one left drifted to the end.', alsoTrueOf: ['bubble'], why: 'True of every forward sweep, and word for word what witnesses say about bubble sort. The sweeps back to the left, doing the same for the smallest, went unmentioned.' },
+        { text: 'A small value stranded at the far end did not hold it up.', alsoTrueOf: ['insertion', 'gnome'], facts: { 'x:turtle': 'n' }, why: 'One sweep back to the left carries the straggler home. Shrugging off a single misplaced item is what insertion sort is known for; its nearest relative, bubble sort, needs n passes.' },
+      ],
+    },
+    insight: 'Cocktail shaker sort is bubble sort that turns round: a neighbour-swapping pass to the right parks the largest, a pass back to the left parks the smallest, and a clean pass ends it. Quadratic on random input, linear on sorted input, stable, in place. The pass back is why a lone small value at the far end costs one sweep, not n, and why both ends are settled when you stop it halfway.',
+    lookalikes: [
+      { id: 'bubble', why: 'One direction only: the stranded small value crawls home one slot per pass (quadratic), and halfway through only the back end is settled.' },
+      { id: 'insertion', why: 'Same growth on every input offered, but it builds an ordered front that is not final: stopped halfway, neither end is settled.' },
+      { id: 'gnome', why: 'Insertion sort without the inner loop: the same ordered-but-not-final front when stopped halfway.' },
+      { id: 'doubleSelection', why: 'Also settles both ends at once, but by scanning for the extremes: never adaptive, and unstable.' },
+    ],
+  },
+  {
+    id: 'hard-gnome', rank: 'commissioner', title: 'A Quiet Tuesday', culprit: 'gnome', suspects: QUADRATIC_SORTS,
+    scene: SORT_LINEUP_SCENE,
+    timing: 'sorted', experiments: ['random', 'equal', 'turtle', 'looks', 'halfway'],
+    witness: {
+      truths: [
+        'It only ever swapped next-door neighbours.',
+        'It never looked further than the item right beside the one it was holding.',
+      ],
+      herrings: [
+        { text: 'The front of the list was always in order; only the back was a mess.', alsoTrueOf: ['insertion', 'binsertion'], facts: { 'x:halfway': 'front in order, not final' }, why: 'It grows the same ordered front as insertion sort, one item at a time. That picture is the standard description of insertion sort.' },
+        { text: 'It was at its fastest when the list was already sorted.', alsoTrueOf: ['insertion', 'bubble', 'cocktail'], facts: { 'x:sorted': 'n' }, why: 'On sorted input it just walks to the end: n − 1 comparisons. So do three others in the line-up, and the line is usually said of insertion sort.' },
+      ],
+    },
+    insight: 'Gnome sort: one position and no inner loop. If the pair at the position is in order, step right; otherwise swap and step left. It makes exactly the swaps insertion sort makes, but after dragging an item back it walks forward again over ground it has just fixed, so it spends about two comparisons per swap where insertion sort spends one.',
+    lookalikes: [
+      { id: 'insertion', why: 'Identical growth, fingerprints, swaps and halfway picture. Only the count gives it away: one comparison per swap, not two.' },
+      { id: 'bubble', why: 'Two looks per move as well, but a stranded small value costs it n passes, and it settles the back end first.' },
+      { id: 'cocktail', why: 'Linear on the same easy inputs, but stopped halfway it has both ends settled, and it averages a look and a half per move.' },
+      { id: 'binsertion', why: 'The same ordered front, but it finds slots by binary search: far fewer looks than moves, n log n on sorted input.' },
+    ],
+  },
+  {
+    id: 'hard-hoare', rank: 'commissioner', title: 'The Blue Envelope', culprit: 'quickHoare',
+    suspects: ['merge', 'timsort', 'quick', 'quickHoare', 'heap', 'shell'],
+    names: { quick: 'Quicksort (Lomuto partition)' },
+    scene: SORT_LINEUP_SCENE,
+    timing: 'equal', experiments: ['random', 'sorted', 'reversed', 'turtle', 'halfway'],
+    witness: {
+      truths: [
+        'It worked in place, but its call stack grew while it worked.',
+        'It chose one value by chance and measured everything else against it.',
+      ],
+      herrings: [
+        { text: 'Sorted, reversed or random: it took roughly the same time on all of them.', alsoTrueOf: ['merge', 'heap', 'shell', 'quick'], facts: { 'x:sorted': 'nlogn', 'x:reversed': 'nlogn', 'x:random': 'nlogn' }, why: 'A random pivot makes the input order irrelevant. Indifference to order is the stock description of merge sort and heap sort.' },
+        { text: 'It kept splitting the problem into two parts and dealing with each part the same way.', alsoTrueOf: ['merge', 'quick'], why: 'Any quicksort recurses on two parts, but "split in two and recurse" is how people describe merge sort.' },
+      ],
+    },
+    insight: 'Quicksort with Hoare’s partition: a random pivot value, one pointer closing in from each end, a swap whenever both are stuck, and a split where they cross. In place, recursive (about log n deep), unstable, n log n on average. Unlike the Lomuto version, equal keys do not hurt it: with every key equal the pointers meet in the middle, so every split is even and the lab measures n log n.',
+    lookalikes: [
+      { id: 'quick', why: 'Same fingerprints, memory and halfway picture, but all-equal keys make every one of its splits lopsided: quadratic.' },
+      { id: 'merge', why: 'n log n on equal keys too, but stable, with an n-sized buffer.' },
+      { id: 'shell', why: 'n log n on equal keys and in place, but it never calls itself.' },
+      { id: 'heap', why: 'In place and unstable, but iterative, and all-equal keys make it linear.' },
+    ],
+  },
+  {
+    id: 'hard-ternary', rank: 'commissioner', title: 'Room 409', culprit: 'ternary', suspects: SORTED_SEARCHES,
+    scene: SEARCH_LINEUP_SCENE,
+    experiments: ['front', 'missing', 'skewed', 'unsorted', 'first', 'grow'],
+    witness: {
+      truths: [
+        'It never used the values to aim, only whether the target was smaller or larger.',
+        'What it threw away each round was more than what it kept.',
+      ],
+      herrings: [
+        { text: 'Doubling the list cost it only a look or so more.', alsoTrueOf: ['binary', 'fibonacci', 'exponential'], facts: { growth: 'log' }, why: 'Any search that discards a fixed share of the range each round is logarithmic. "One more look per doubling" is the signature line of binary search.' },
+        { text: 'On a shuffled list it lost track of things it should have found.', alsoTrueOf: ['binary', 'fibonacci', 'exponential', 'interpolation', 'jump'], facts: { 'x:unsorted': 'missed some' }, why: 'Every suspect in this line-up relies on the order. It is the line witnesses always give about binary search.' },
+      ],
+    },
+    insight: 'Ternary search probes one third and two thirds of the way through the range and keeps the third that can still hold the target. A round discards two thirds but can cost two probes, so it is logarithmic like binary search (and a little slower). Its first look lands a third of the way in, and moves when the list grows.',
+    lookalikes: [
+      { id: 'binary', why: 'Same growth, fingerprints and probe counts; its first look is dead centre.' },
+      { id: 'fibonacci', why: 'Also starts off-centre, but its probe spots come from Fibonacci numbers: 500 extra items did not move its first look.' },
+      { id: 'exponential', why: 'Same fingerprints, but it starts at the very front and a target there costs it a few probes, not a dozen.' },
+      { id: 'jump', why: 'Same fingerprints, but √n growth and dozens of probes for a missing target.' },
+    ],
+  },
+  {
+    id: 'hard-fibonacci', rank: 'commissioner', title: 'Smoke in the Stairwell', culprit: 'fibonacci', suspects: SORTED_SEARCHES,
+    scene: SEARCH_LINEUP_SCENE,
+    experiments: ['front', 'missing', 'skewed', 'unsorted', 'first', 'grow'],
+    witness: {
+      truths: [
+        'It never used the values to aim, only whether the target was smaller or larger.',
+        'It took one look at a time and never cut the stretch into equal parts.',
+      ],
+      herrings: [
+        { text: 'When it chose where to look first, it did not care that the list had grown.', alsoTrueOf: ['exponential', 'interpolation'], facts: { 'x:grow': 'same slot' }, why: 'Its first stride is set by the Fibonacci number just above n, so 1,000 or 1,500 items give the same first probe. Starting from a fixed place is what galloping (exponential) search is known for.' },
+        { text: 'Doubling the list cost it only a look or so more.', alsoTrueOf: ['binary', 'ternary', 'exponential'], facts: { growth: 'log' }, why: 'Shrinking the range by a fixed ratio each probe is logarithmic. "One more look per doubling" is the signature line of binary search.' },
+      ],
+    },
+    insight: 'Fibonacci search splits the range at Fibonacci offsets (about 62% / 38%), finding each next spot with additions and subtractions only. One probe per round, logarithmic, order-only. Because the offsets come from the Fibonacci number just above n, growing the list from 1,000 to 1,500 items leaves the first probe exactly where it was.',
+    lookalikes: [
+      { id: 'ternary', why: 'Also starts off-centre (a third of the way in), but that spot is computed from the length, so it moved when the list grew.' },
+      { id: 'binary', why: 'Same growth, fingerprints and probe counts; its first look is dead centre.' },
+      { id: 'exponential', why: 'Its first look ignores the length too, but it is slot 0, and a target near the front costs it a few probes.' },
+      { id: 'interpolation', why: 'Starts at a fixed slot as well, but it aims by value: a fingerprint mismatch.' },
+    ],
+  },
+  {
+    id: 'hard-exponential', rank: 'commissioner', title: 'The Borrowed Coat', culprit: 'exponential',
+    suspects: ['linear', 'binary', 'jump', 'interpolation', 'exponential', 'ternary', 'fibonacci'],
+    scene: SEARCH_LINEUP_SCENE,
+    experiments: ['front', 'missing', 'unsorted', 'grow'],
+    witness: {
+      truths: [
+        'A target near the front cost it next to nothing.',
+        'It only ever asked whether the target was smaller or larger than what it was looking at.',
+      ],
+      herrings: [
+        { text: 'It finished the job by going for the middle of a stretch and throwing half of it away.', alsoTrueOf: ['binary'], why: 'After galloping past the target it binary-searches the last gap. The halving is real, but it is only the second act.' },
+        { text: 'It started at the very first slot and worked outwards from there.', alsoTrueOf: ['linear', 'interpolation'], facts: { 'x:first': 'the front' }, why: 'Its first probe is slot 0, then 1, 2, 4, 8… Starting at the first slot is the whole method of linear search.' },
+      ],
+    },
+    insight: 'Exponential (galloping) search probes slots 1, 2, 4, 8… until it overshoots, then binary-searches the last gap. Finding position i costs about 2·log i probes: almost free near the front, logarithmic overall, and it uses the order alone. No single clue separates it here: interpolation search needs the fingerprints, the halving searches need the near-the-front test, and jump search needs a third.',
+    lookalikes: [
+      { id: 'binary', why: 'Same fingerprints and growth, but a target in the first three slots still costs it about a dozen probes.' },
+      { id: 'interpolation', why: 'Cheap near the front and logarithmic here too, but it aims by value: a fingerprint mismatch.' },
+      { id: 'jump', why: 'Same fingerprints and cheap near the front, but it grows like √n and a missing target costs it dozens of probes.' },
+      { id: 'fibonacci', why: 'Same fingerprints and a first look that ignores the length, but a target near the front costs it about a dozen probes.' },
+    ],
+  },
+  {
+    id: 'hard-boyer-moore', rank: 'commissioner', title: 'Nobody Saw a Thing', culprit: 'boyerMoore', suspects: PATTERN_SEARCHES,
+    scene: 'Every occurrence of a phrase was found in a long ransom note. Six methods could have found them.',
+    witness: {
+      truths: [
+        'It studied the phrase before it read a word of the note.',
+        'It did not read the note strictly left to right.',
+      ],
+      herrings: [
+        { text: 'On ordinary text it skipped far more letters than it read.', alsoTrueOf: ['horspool'], facts: { 'x:english': 'skims' }, why: 'Both leap by the bad-character rule on varied text. The skipping is Horspool’s whole act; here it is only half of it.' },
+        { text: 'When the phrase was on every line, it ended up checking every window in full.', alsoTrueOf: ['rabinKarp', 'naiveSearch', 'horspool'], facts: { 'x:everywhere': 'grinds' }, why: 'Without the Galil refinement it re-reads a whole window after each match. That is the well-known weakness of Rabin–Karp.' },
+      ],
+    },
+    insight: 'Boyer–Moore compares each window right to left and, on a mismatch, slides by the larger of two rules: the bad-character rule (line the offending text letter up with its last occurrence in the pattern) and the good-suffix rule (line the matched tail up with the next place it occurs). Sublinear on varied text. The good-suffix rule is what rescues it on "baa…a", where Horspool, with one rule, grinds.',
+    lookalikes: [
+      { id: 'horspool', why: 'Identical fingerprints and the same skimming, but with only the bad-character rule it shifts by one on "baa…a" and re-reads 15 letters every time.' },
+      { id: 'kmp', why: 'Steady on "baa…a" too, but it reads left to right, never backs up, and never skims.' },
+      { id: 'zalgo', why: 'Left to right, never backs up in the text.' },
+      { id: 'rabinKarp', why: 'Grinds when the pattern is everywhere as well, but it hashes windows and builds no table.' },
+    ],
+  },
+  {
+    id: 'hard-z', rank: 'commissioner', title: 'The Harbour Job', culprit: 'zalgo', suspects: PATTERN_SEARCHES,
+    scene: 'Every occurrence of a phrase was found in a long ransom note. Six methods could have found them.',
+    witness: {
+      truths: [
+        'Its finger on the text never moved backwards.',
+        'Nasty repetitive text did not slow it down.',
+      ],
+      herrings: [
+        { text: 'Before reading the text, it studied the pattern for repeats of its own beginning.', alsoTrueOf: ['kmp'], why: 'Its array over the pattern records exactly that. It is also, word for word, the textbook description of KMP’s border table.' },
+        { text: 'A longer phrase barely changed how much scratch paper it used.', alsoTrueOf: ['naiveSearch', 'rabinKarp', 'horspool', 'boyerMoore'], facts: { space: '1' }, why: 'Its scratch paper is one number per position of pattern + text, so it is sized by the text and a longer pattern hardly shows. Flat memory is what the table-free searchers are known for.' },
+      ],
+    },
+    insight: 'The Z-algorithm computes, for every position of pattern + separator + text, how much of the string starting there matches the very beginning (the pattern). A text position that scores m is a match. Inside a stretch it has already matched it copies earlier answers instead of comparing, so the text pointer never backs up: O(n + m). Its array covers the text as well, which is why the memory report hardly reacts to the pattern length.',
+    lookalikes: [
+      { id: 'kmp', why: 'Same fingerprints and steady on every input, but all it stores is a table as long as the pattern, and the memory report shows it growing with m.' },
+      { id: 'naiveSearch', why: 'Flat memory too, but it backs up in the text and grinds on "aaa…ab".' },
+      { id: 'boyerMoore', why: 'Flat-looking memory, but it reads windows right to left and skims varied text.' },
+      { id: 'rabinKarp', why: 'Flat memory, but it hashes, and grinds when the pattern is everywhere.' },
+    ],
+  },
+  {
+    id: 'hard-clock', rank: 'commissioner', title: 'A Cold Cup of Coffee', culprit: 'clock',
+    suspects: ['lru', 'fifo', 'lfu', 'mru', 'clock', 'lifo'],
+    scene: 'A tiny cache sat in front of a slow database. Six policies could have decided who got evicted.',
+    experiments: ['loop', 'hot', 'scan', 'regular', 'order'],
+    witness: {
+      truths: [
+        'Being used again could save an item from being thrown out.',
+        'It did a little bookkeeping on every hit.',
+      ],
+      herrings: [
+        { text: 'A one-off flood of strangers pushed all the regulars out.', alsoTrueOf: ['lru', 'fifo'], facts: { 'fp:scanResistant': false }, why: 'A long enough scan clears every mark and evicts everyone. It is the classic complaint about LRU.' },
+        { text: 'When nobody had been used a second time, it threw out whoever had arrived first.', alsoTrueOf: ['fifo', 'lru', 'lfu'], why: 'With no marks set, the hand evicts in arrival order. That sentence is the definition of FIFO.' },
+      ],
+    },
+    insight: 'CLOCK (second chance) approximates LRU with one "used" mark per slot. A hit sets the mark. To evict, a hand sweeps the ring of slots: a marked item loses its mark and is spared, the first unmarked one goes (newcomers start unmarked here). It knows whether an item was used, not when: after A B C D were all used again, the hand cleared every mark and evicted A, where true LRU evicts D, the stalest.',
+    lookalikes: [
+      { id: 'lru', why: 'Same fingerprints and hit rates, but it remembers the exact order of use: in the D C B A test it evicted D.' },
+      { id: 'fifo', why: 'Evicted A in that test too, but it ignores hits entirely: a regular among strangers keeps getting thrown out.' },
+      { id: 'mru', why: 'Evicted A as well, as the most recently used, and that same habit gives it a 0% hit rate on the regular.' },
+      { id: 'lfu', why: 'Counts uses, so a flood of strangers cannot flush its regulars.' },
+    ],
+  },
+  {
+    id: 'hard-damerau', rank: 'commissioner', title: 'The Thirteenth Floor', culprit: 'damerau', suspects: STRING_SCORES,
+    scene: STRDP_LINEUP_SCENE,
+    experiments: ['identical', 'empty', 'shifted', 'scattered', 'swaps'],
+    witness: {
+      truths: [
+        'It counted the fewest slips needed to turn one word into the other.',
+        'Two identical words scored exactly zero.',
+      ],
+      herrings: [
+        { text: 'Its cells weighed up inserting, deleting and substituting a letter.', alsoTrueOf: ['edit'], why: 'All three moves are there, and the sentence is the signature of plain Levenshtein distance. The witness missed the fourth move: swapping two neighbouring letters.' },
+        { text: 'Its first row read 0, 1, 2, 3…', alsoTrueOf: ['edit', 'indel'], facts: { 'x:empty': 'full' }, why: 'All three distance tables start from "turning a prefix into nothing costs its length". It is the line usually quoted for Levenshtein.' },
+      ],
+    },
+    insight: 'Damerau–Levenshtein (optimal string alignment) is Levenshtein’s table with a fourth move: when the last two letters of each word are the same pair the other way round, a cell may also take the value two rows up and two columns back, plus one. A swapped pair costs 1, not 2, so "stakeout" vs "satkeuot" scores 2 where Levenshtein says 4.',
+    lookalikes: [
+      { id: 'edit', why: 'Same table, same fingerprints, same answers until letters are swapped: the two-swaps test costs it 4.' },
+      { id: 'indel', why: 'Same fingerprints, but with no substitution a swapped pair costs it 2 and each blotted letter 2.' },
+      { id: 'lcsubstr', why: 'Also answers 2 on the two-swaps test, but that is the longest shared run ("ke"), and it never looks up or left.' },
+      { id: 'hamming', why: 'Counts mismatched positions: 4 on the two-swaps test, and it refuses unequal lengths.' },
+    ],
+  },
+  {
+    id: 'hard-edit', rank: 'commissioner', title: 'Pale Morning', culprit: 'edit', suspects: STRING_SCORES,
+    scene: STRDP_LINEUP_SCENE,
+    experiments: ['identical', 'empty', 'shifted', 'scattered', 'swaps'],
+    witness: {
+      truths: [
+        'It counted the fewest slips needed to turn one word into the other.',
+        'It filled in a grid, one cell for every pair of positions.',
+      ],
+      herrings: [
+        { text: 'Blot two letters of a word and it scored exactly two.', alsoTrueOf: ['hamming', 'damerau'], facts: { 'x:scattered': 'tiny' }, why: 'Each blot is one substitution. Counting the positions that disagree is the whole method of Hamming distance, and it gives the same 2.' },
+        { text: 'Two identical words scored exactly zero.', alsoTrueOf: ['damerau', 'indel', 'hamming'], facts: { 'x:identical': 'zero' }, why: 'Every distance in the line-up says zero for identical words. Only the two similarity scores say otherwise.' },
+      ],
+    },
+    insight: 'Plain Levenshtein distance: insert, delete or substitute, each costing 1. Three near-twins sit in this line-up. Damerau adds a swap move, so swapped neighbours cost it 1, not 2. Indel distance has no substitution, so a changed letter costs it 2. Hamming distance agrees whenever the lengths match and nothing shifts. It takes the swap test, the blotted-letters test and one more clue to rule out all three.',
+    lookalikes: [
+      { id: 'damerau', why: 'Same table and fingerprints; only swapped neighbours tell them apart: it scores the two-swaps test 2, not 4.' },
+      { id: 'indel', why: 'Same fingerprints, and 4 on the two-swaps test as well, but two blotted letters cost it 4, not 2.' },
+      { id: 'hamming', why: 'The same 4 and 2 on both of those tests, but it is linear, keeps no table and refuses unequal lengths.' },
+      { id: 'lcs', why: 'Same table shape, but it maximizes: identical words score their full length.' },
     ],
   },
 ];
