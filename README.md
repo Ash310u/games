@@ -1,7 +1,14 @@
-# games
+# games for developers
 
-Small keyboard games about typing, memory and patterns, built with React + Vite.
-Every game runs from one app with a home page that lists them all.
+**Your agents are busy. Play something.**
+
+Small keyboard games for the minutes between prompts: while the swarm runs,
+CI spins or the diff renders. Typing, memory and pattern puzzles you can finish
+before the next prompt comes back. Not an ADHD game; a
+your-agents-are-still-running game.
+
+Built by [@ash310u](https://github.com/ash310u). React + Vite, no backend; best
+scores stay in your browser.
 
 ## Run
 
@@ -10,9 +17,23 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. Games live at `#/<slug>`, e.g. `#/echo-grid`.
-`npm run build` makes a static site in `dist/` that works on any static host
-(GitHub Pages included).
+Open the printed URL.
+
+| page | what's there |
+| --- | --- |
+| `/` | landing page with every game |
+| `/games` | all games with tag filters |
+| `/games/<slug>` | one game, e.g. `/games/echo-grid` |
+
+## Deploy
+
+`npm run build` makes a static site in `dist/`.
+
+- **Vercel**: works as is (`vercel.json` sends every path to the app).
+- **GitHub Pages / other static hosts**: the build also writes `dist/404.html`,
+  so `/games/...` paths load the app. Serve it from the domain root (a custom
+  domain or a `<user>.github.io` repo); for a project sub-path, set `base` in
+  `vite.config.js`.
 
 ## Games
 
@@ -35,11 +56,11 @@ Early prototypes of the first idea are in [`typestrike/`](typestrike) (plain HTM
 ## Layout
 
 ```
-index.js          registry: every game on the home page (lazy-loaded)
-app/              the host app: home page + hash routing
+index.js          registry: every game (lazy-loaded)
+app/              the site: landing page, games page, routing, card previews
 kit/              shared game frame: layout, overlays, best scores, sounds
 typing-core/      shared typing engine + UI, reused by every typing game
-<slug>/           one folder per game
+<slug>/           one folder per game (+ Preview.jsx for its card)
 ```
 
 ### kit
@@ -65,5 +86,6 @@ typing-core/      shared typing engine + UI, reused by every typing game
 
 1. Create `<slug>/index.js` with a default-exported React component. It gets a
    `backHref` prop; wrap it in the kit's `GameShell` for the shared look.
-2. Add an entry to `GAMES` in `index.js` (and an accent colour in `app/Hub.jsx`).
+2. Add an entry to `GAMES` in `index.js`, an accent colour in `app/meta.js`,
+   and a `Preview.jsx` for its card (registered in `app/previews.js`).
 3. Scope the game's CSS under its own class prefix.
