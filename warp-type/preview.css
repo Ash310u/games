@@ -1,0 +1,49 @@
+.pv-wt-root {
+  position: absolute; inset: 0; overflow: hidden; background: #000;
+  --pv-wt-main: #ffec27; --pv-wt-text: #fff1e8; --pv-wt-sub: #5f574f; --pv-wt-sub2: #83769c;
+  --pv-wt-err: #ff004d; --pv-wt-extra: #7e2553; --pv-wt-accent: #29adff; --pv-wt-line: #1d2b53;
+}
+.pv-wt-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; object-position: 0 50%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+/* faint CRT scanlines */
+.pv-wt-scan {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+/* one-line typing strip */
+.pv-wt-tape {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 15cqh;
+  display: flex; align-items: center; gap: 4.5cqw; padding: 0 4.5cqw;
+  background: linear-gradient(0deg, rgba(10,10,21,.96), rgba(10,10,21,.82));
+  border-top: max(2px, .7cqh) solid var(--pv-wt-line);
+  font-family: 'VT323', monospace; font-size: clamp(18px, 9cqh, 34px); line-height: 1;
+  -webkit-font-smoothing: none; white-space: pre;
+}
+.pv-wt-word { display: inline-flex; align-items: center; }
+.pv-wt-done { color: var(--pv-wt-text); }
+.pv-wt-todo { color: var(--pv-wt-sub); }
+.pv-wt-next { color: var(--pv-wt-sub); opacity: .7; }
+.pv-wt-caret {
+  width: max(2px, .5cqw); height: .9em; margin: 0 1px; background: var(--pv-wt-main);
+  animation: pv-wt-blink 1s steps(1) infinite;
+}
+.pv-wt-tape.is-dodge .pv-wt-done, .pv-wt-tape.is-laser .pv-wt-done { color: var(--pv-wt-main); }
+.pv-wt-tape.is-hit .pv-wt-done { color: var(--pv-wt-err); }
+.pv-wt-tape[class*='is-'] .pv-wt-caret { opacity: 0; animation: none; }
+.pv-wt-tag {
+  margin-left: auto; font-family: 'Press Start 2P', monospace; font-size: clamp(7px, 3.4cqh, 11px);
+  color: var(--pv-wt-sub2); letter-spacing: .05em;
+}
+.pv-wt-tape.is-dodge .pv-wt-tag { color: var(--pv-wt-accent); }
+.pv-wt-tape.is-laser .pv-wt-tag { color: var(--pv-wt-main); text-shadow: 2px 2px 0 var(--pv-wt-extra); }
+.pv-wt-tape.is-hit .pv-wt-tag { color: var(--pv-wt-err); }
+@keyframes pv-wt-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-wt-caret { animation: none; }
+}
