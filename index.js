@@ -114,6 +114,13 @@ export const GAMES = [
     load: () => import('./n-back/index.js'),
   },
   {
+    slug: 'diff-spotter',
+    title: 'Diff Spotter',
+    blurb: 'Two nearly identical code blocks. Spot the changed line as fast as you can, like code review on fast-forward.',
+    tags: ['code', 'pattern'],
+    load: () => import('./diff-spotter/index.js'),
+  },
+  {
     slug: 'bug-hunt',
     title: 'Bug Hunt',
     blurb: 'A short snippet with one bug hiding in it. Point to the broken line and learn why it breaks.',

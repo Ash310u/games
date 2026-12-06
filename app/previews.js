@@ -16,6 +16,7 @@ import WeakKeysPreview from '../weak-keys/Preview.jsx';
 import ShortcutDojoPreview from '../shortcut-dojo/Preview.jsx';
 import ListenTypePreview from '../listen-type/Preview.jsx';
 import NBackPreview from '../n-back/Preview.jsx';
+import DiffSpotterPreview from '../diff-spotter/Preview.jsx';
 import BugHuntPreview from '../bug-hunt/Preview.jsx';
 import MentalMathPreview from '../mental-math/Preview.jsx';
 export const PREVIEWS = {
@@ -35,6 +36,7 @@ export const PREVIEWS = {
   'shortcut-dojo': ShortcutDojoPreview,
   'listen-type': ListenTypePreview,
   'n-back': NBackPreview,
+  'diff-spotter': DiffSpotterPreview,
   'bug-hunt': BugHuntPreview,
   'mental-math': MentalMathPreview,
 };

@@ -16,6 +16,7 @@ export const META = {
   'shortcut-dojo': { accent: '#e879f9', round: '~2 min' },
   'listen-type': { accent: '#2dd4bf', round: '~2 min' },
   'n-back': { accent: '#a78bfa', round: '~2 min' },
+  'diff-spotter': { accent: '#fbbf24', round: '~1 min' },
   'bug-hunt': { accent: '#f87171', round: '~2 min' },
   'mental-math': { accent: '#f97316', round: '~1 min' },
 };
