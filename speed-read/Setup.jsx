@@ -8,6 +8,12 @@ export default function Setup({ settings, update, log, best, bestCeiling, onStar
   const { wpm, style, passage } = settings;
   const ceiling = style === 'ceiling';
   const pIdx = PASSAGES.findIndex((p) => p.id === passage);
+  // same cycle as the P / O keys: random, then each passage in turn
+  const step = (d) => {
+    const n = PASSAGES.length + 1;
+    const next = (((pIdx + 1) + d) % n + n) % n - 1;
+    update({ passage: next < 0 ? null : PASSAGES[next].id });
+  };
 
   return (
     <div className="gk-overlay sr-overlay">
@@ -47,7 +53,11 @@ export default function Setup({ settings, update, log, best, bestCeiling, onStar
           </section>
 
           <section className="sr-field">
-            <div className="sr-label">passage <span><kbd>P</kbd> next · <kbd>O</kbd> previous · <kbd>R</kbd> random</span></div>
+            <div className="sr-label">passage <span>
+              <button type="button" tabIndex={-1} className="sr-pbtn" onMouseDown={(e) => e.preventDefault()} onClick={() => step(1)}><kbd>P</kbd> next</button> ·
+              <button type="button" tabIndex={-1} className="sr-pbtn" onMouseDown={(e) => e.preventDefault()} onClick={() => step(-1)}><kbd>O</kbd> previous</button> ·
+              <button type="button" tabIndex={-1} className="sr-pbtn" onMouseDown={(e) => e.preventDefault()} onClick={() => update({ passage: null })}><kbd>R</kbd> random</button>
+            </span></div>
             <div className="sr-passage">
               {passage ? (
                 <><span className={`sr-tag t-${PASSAGES[pIdx].tag}`}>{PASSAGES[pIdx].tag}</span><b>{PASSAGES[pIdx].title}</b><em>{pIdx + 1}/{PASSAGES.length}</em></>

@@ -58,6 +58,8 @@
 .sr-root .sr-style.on { border-color: var(--gk-accent); background: color-mix(in srgb, var(--gk-accent) 11%, var(--gk-panel)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gk-accent) 12%, transparent); }
 .sr-root .sr-style.on kbd { background: var(--gk-accent); color: #1a0f05; border-color: var(--gk-accent); }
 
+.sr-root .sr-pbtn { all: unset; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sr-root .sr-pbtn:hover { color: var(--gk-text); }
 .sr-root .sr-passage {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
   background: var(--gk-panel); border: 1px solid var(--gk-line); min-width: 0;
