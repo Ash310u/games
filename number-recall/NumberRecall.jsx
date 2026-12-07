@@ -73,7 +73,7 @@ export default function NumberRecall({ backHref }) {
           ]}
           onAction={start}
         >
-          <Settings mode={mode} present={present} bests={bests} />
+          <Settings mode={mode} present={present} bests={bests} onSet={setSettings} />
           <p className="nr-tip"><b>Tip:</b> chunk it. Read <span>583 921 47</span> as three groups, not eight digits. The boxes are grouped in threes to help.</p>
         </Overlay>
       )}
@@ -92,7 +92,7 @@ export default function NumberRecall({ backHref }) {
           onAction={start}
         >
           <HistoryChart history={modeHistory} label={modeInfo.name.toLowerCase()} />
-          <Settings mode={mode} present={present} bests={bests} compact />
+          <Settings mode={mode} present={present} bests={bests} onSet={setSettings} compact />
         </Overlay>
       )}
     </GameShell>
@@ -100,12 +100,12 @@ export default function NumberRecall({ backHref }) {
 }
 
 /** Mode + presentation pickers shown on the start and summary cards. */
-function Settings({ mode, present, bests, compact = false }) {
+function Settings({ mode, present, bests, onSet, compact = false }) {
   return (
     <div className={`nr-settings ${compact ? 'is-compact' : ''}`}>
       <div className="nr-modes" data-mode={mode}>
         {MODE_IDS.map((id) => (
-          <div key={id} className={`nr-mode ${id === mode ? 'is-on' : ''}`} data-mode-id={id}>
+          <div key={id} role="button" className={`nr-mode ${id === mode ? 'is-on' : ''}`} data-mode-id={id} onClick={() => onSet({ mode: id })}>
             <kbd>{MODES[id].key}</kbd>
             <span className="nr-mode-name">{MODES[id].label}</span>
             {!compact && <span className="nr-mode-best">best {bests[id][0] ?? '–'}</span>}
@@ -116,7 +116,7 @@ function Settings({ mode, present, bests, compact = false }) {
       <div className="nr-present" data-present={present}>
         <kbd>P</kbd>
         {Object.entries(PRESENT).map(([id, p]) => (
-          <span key={id} className={`nr-present-opt ${id === present ? 'is-on' : ''}`}>
+          <span key={id} role="button" className={`nr-present-opt ${id === present ? 'is-on' : ''}`} onClick={() => onSet({ present: id })}>
             {p.label} <small>{p.note}</small>
           </span>
         ))}

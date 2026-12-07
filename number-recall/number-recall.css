@@ -145,6 +145,8 @@
   border: 1px solid var(--gk-line); background: var(--gk-panel);
   transition: border-color .15s, background .15s;
 }
+.nr-root .nr-mode, .nr-root .nr-present-opt { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.nr-root .nr-mode:hover .nr-mode-name, .nr-root .nr-present-opt:hover { color: var(--gk-text); }
 .nr-root .nr-mode kbd { font-size: 10px; }
 .nr-root .nr-mode-name { font-size: 13px; font-weight: 600; color: var(--gk-sub); }
 .nr-root .nr-mode-best { font: 10px var(--gk-mono); color: var(--gk-dim); }
