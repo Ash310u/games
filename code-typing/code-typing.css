@@ -120,6 +120,8 @@
   border-radius: 10px; background: var(--gk-panel); border: 1px solid var(--gk-line);
   font-size: 12.5px; color: var(--gk-sub); transition: border-color .2s, color .2s, background .2s, transform .2s;
 }
+.ct-root .ct-pick { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ct-root .ct-pick:hover { color: var(--gk-text); border-color: color-mix(in srgb, var(--ct-lang) 55%, var(--gk-line)); }
 .ct-root .ct-pick kbd { font-size: 10px; padding: 0 5px; }
 .ct-root .ct-pick em { font: 10px var(--gk-mono); font-style: normal; color: var(--gk-dim); }
 .ct-root .ct-pick.on {
@@ -132,6 +134,8 @@
 .ct-root .ct-picker.compact .ct-pick { padding: 6px 2px; font: 10.5px var(--gk-mono); }
 
 .ct-root .ct-modeline { margin-top: 14px; font-size: 12.5px; color: var(--gk-sub); }
+.ct-root .ct-modebtn { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ct-root .ct-modebtn:hover b { text-decoration: underline; }
 .ct-root .ct-modeline b.strict { color: var(--gk-accent); }
 .ct-root .ct-modeline b.forgiving { color: var(--gk-warn); }
 .ct-root .ct-note { margin: 10px 0 0; font: 11px var(--gk-mono); color: var(--gk-warn); }

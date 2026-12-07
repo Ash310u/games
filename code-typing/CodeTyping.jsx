@@ -113,6 +113,8 @@ export default function CodeTyping({ backHref }) {
   };
 
   const choose = (id) => setPrefs((p) => ({ ...p, lang: id }));
+  const pick = (id) => { choose(id); sfx.step(); };
+  const toggleStrict = () => { setPrefs((p) => ({ ...p, strict: !p.strict })); sfx.step(); };
 
   const menuKey = (e) => {
     const n = Number(e.key);
@@ -124,7 +126,7 @@ export default function CodeTyping({ backHref }) {
       sfx.step();
       return true;
     }
-    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setPrefs((p) => ({ ...p, strict: !p.strict })); sfx.step(); return true; }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleStrict(); return true; }
     return false;
   };
 
@@ -232,9 +234,11 @@ export default function CodeTyping({ backHref }) {
           ]}
           onAction={start}
         >
-          <LangPicker value={prefs.lang} bests={bests} />
+          <LangPicker value={prefs.lang} bests={bests} onPick={pick} />
           <div className="ct-modeline">
-            <kbd>M</kbd> mode: <b className={prefs.strict ? 'strict' : 'forgiving'}>{prefs.strict ? 'strict' : 'forgiving'}</b>
+            <span className="ct-modebtn" role="button" onClick={toggleStrict}>
+              <kbd>M</kbd> mode: <b className={prefs.strict ? 'strict' : 'forgiving'}>{prefs.strict ? 'strict' : 'forgiving'}</b>
+            </span>
             {totals.snippets > 0 && <span> · {totals.snippets} snippets typed, avg {Math.round(wpmOf(totals.correct, totals.ms))} wpm</span>}
           </div>
           <TroubleChips chars={history.chars} />
@@ -285,7 +289,7 @@ export default function CodeTyping({ backHref }) {
           </div>
           <TroubleList chars={overInfo.sum.chars} limit={4} title="trouble symbols this session" />
           <TroubleChips chars={history.chars} />
-          <LangPicker value={prefs.lang} bests={bests} compact />
+          <LangPicker value={prefs.lang} bests={bests} onPick={pick} compact />
         </Overlay>
       )}
     </GameShell>

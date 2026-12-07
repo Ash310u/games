@@ -1,12 +1,16 @@
 import { CHOICES } from './snippets.js';
 import { troubleList } from './engine.js';
 
-/** Language chips, chosen with the number keys. */
-export function LangPicker({ value, bests, compact }) {
+/** Language chips, chosen with the number keys or by clicking / tapping. */
+export function LangPicker({ value, bests, compact, onPick }) {
   return (
     <div className={`ct-picker${compact ? ' compact' : ''}`}>
       {CHOICES.map((l, i) => (
-        <div key={l.id} className={`ct-pick${l.id === value ? ' on' : ''}`} style={{ '--ct-lang': l.color }}>
+        <div
+          key={l.id} role="button" aria-pressed={l.id === value}
+          className={`ct-pick${l.id === value ? ' on' : ''}`} style={{ '--ct-lang': l.color }}
+          onClick={() => onPick?.(l.id)}
+        >
           <kbd>{i + 1}</kbd>
           <span>{compact ? l.short : l.label}</span>
           {!compact && <em>{bests[l.id] != null ? `${bests[l.id]} wpm` : '–'}</em>}
