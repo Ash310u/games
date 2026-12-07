@@ -147,6 +147,9 @@
   flex: 1; text-align: center; padding: 5px 8px; border-radius: 6px;
   font: 12px var(--gk-mono); color: var(--gk-sub); transition: background .2s, color .2s;
 }
+.lt-rate span[role="button"] { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.lt-rate span[role="button"]:not(.on):not(.off):hover { color: var(--gk-text); }
+.lt-rate span.off { cursor: default; }
 .lt-rate span.on { background: color-mix(in srgb, var(--gk-accent) 18%, var(--gk-raised)); color: var(--gk-accent); }
 .lt-rate span.off { color: var(--gk-dim); text-decoration: line-through; }
 .lt-voice { margin: 2px 0 0; font: 11px var(--gk-mono); color: var(--gk-dim); text-align: center; }

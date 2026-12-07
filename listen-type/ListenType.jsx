@@ -137,6 +137,13 @@ export default function ListenType({ backHref }) {
     sfx.tick();
   }, []);
 
+  const setFlash = useCallback((flash) => {
+    localStorage.setItem(MODE_KEY, flash ? 'flash' : 'voice');
+    setPreferFlash(flash);
+    sfx.tick();
+  }, []);
+  const pickRate = useCallback((i) => changeRate(i - rateRef.current), [changeRate]);
+
   const onKey = useCallback((e) => {
     const g = gRef.current;
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); changeRate(1); return; }
@@ -147,8 +154,7 @@ export default function ListenType({ backHref }) {
       if (['1', '2', '3'].includes(e.key)) { e.preventDefault(); changeRate(Number(e.key) - 1 - rateRef.current); return; }
       if ((e.key === 'm' || e.key === 'M') && speech.ready) {
         e.preventDefault();
-        setPreferFlash((p) => { localStorage.setItem(MODE_KEY, p ? 'voice' : 'flash'); return !p; });
-        sfx.tick();
+        setFlash(!preferFlash);
       }
       return;
     }
@@ -166,7 +172,7 @@ export default function ListenType({ backHref }) {
       return;
     }
     if (input.handleKey(e) && e.key.length === 1 && e.key !== ' ') sfx.tick();
-  }, [changeRate, input, next, replay, speech.ready, start]);
+  }, [changeRate, input, next, preferFlash, replay, setFlash, speech.ready, start]);
 
   const { phase, items, idx, results } = game;
   const item = items[idx];
@@ -247,7 +253,7 @@ export default function ListenType({ backHref }) {
           ]}
           onAction={start}
         >
-          <Settings speech={speech} mode={mode} rateIdx={rateIdx} />
+          <Settings speech={speech} mode={mode} rateIdx={rateIdx} onRate={pickRate} onFlash={setFlash} />
         </Overlay>
       )}
 
@@ -289,19 +295,19 @@ function Result({ result, idx }) {
   );
 }
 
-function Settings({ speech, mode, rateIdx }) {
+function Settings({ speech, mode, rateIdx, onRate, onFlash }) {
   return (
     <div className="lt-settings">
       <div className="lt-set-row">
         <span>speed</span>
-        <RateSwitch rates={RATES} value={rateIdx} />
+        <RateSwitch rates={RATES} value={rateIdx} onPick={onRate} />
         <small><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></small>
       </div>
       <div className="lt-set-row">
         <span>mode</span>
         <div className="lt-rate">
-          <span className={mode === 'voice' ? 'on' : speech.ready ? '' : 'off'}>voice</span>
-          <span className={mode === 'flash' ? 'on' : ''}>flash</span>
+          <span role="button" className={mode === 'voice' ? 'on' : speech.ready ? '' : 'off'} onClick={() => speech.ready && onFlash(false)}>voice</span>
+          <span role="button" className={mode === 'flash' ? 'on' : ''} onClick={() => speech.ready && onFlash(true)}>flash</span>
         </div>
         <small>{speech.ready ? <kbd>M</kbd> : null}</small>
       </div>

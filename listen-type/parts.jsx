@@ -73,10 +73,10 @@ export function DiffView({ ops }) {
 }
 
 /** slow / normal / fast segmented switch. */
-export function RateSwitch({ rates, value }) {
+export function RateSwitch({ rates, value, onPick }) {
   return (
     <div className="lt-rate">
-      {rates.map((r, i) => <span key={r.id} className={i === value ? 'on' : ''}>{r.label}</span>)}
+      {rates.map((r, i) => <span key={r.id} role="button" className={i === value ? 'on' : ''} onClick={() => onPick?.(i)}>{r.label}</span>)}
     </div>
   );
 }
