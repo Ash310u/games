@@ -24,6 +24,7 @@ import BugHuntPreview from '../bug-hunt/Preview.jsx';
 import MentalMathPreview from '../mental-math/Preview.jsx';
 import NumberRecallPreview from '../number-recall/Preview.jsx';
 import AlgorithmDetectivePreview from '../algorithm-detective/Preview.jsx';
+import GutCheckPreview from '../gut-check/Preview.jsx';
 export const PREVIEWS = {
   'warp-type': WarpType,
   'echo-grid': EchoGrid,
@@ -49,4 +50,5 @@ export const PREVIEWS = {
   'mental-math': MentalMathPreview,
   'number-recall': NumberRecallPreview,
   'algorithm-detective': AlgorithmDetectivePreview,
+  'gut-check': GutCheckPreview,
 };
