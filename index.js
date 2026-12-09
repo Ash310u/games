@@ -9,6 +9,13 @@ export const GAMES = [
     load: () => import('./warp-type/index.js'),
   },
   {
+    slug: 'gut-check',
+    title: 'Gut Check',
+    blurb: 'Five tiny tests of instinct, new every day: count the dots, track the ball, set an angle, keep a beat, split a line.',
+    tags: ['daily', 'perception'],
+    load: () => import('./gut-check/index.js'),
+  },
+  {
     slug: 'algorithm-detective',
     title: 'Algorithm Detective',
     blurb: 'An unknown algorithm is on the loose. Study witness statements, footage and timing evidence, then name the culprit.',
