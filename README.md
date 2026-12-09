@@ -39,6 +39,7 @@ Open the printed URL.
 | game | what it is |
 | --- | --- |
 | [`warp-type`](warp-type) | A pixel space typing test. Every word you type is an obstacle your ship dodges. |
+| [`gut-check`](gut-check) | A daily set of five perception tests with one score: count, track, angle, tempo, split. Drawn in the sketchbook style. |
 | [`echo-grid`](echo-grid) | Lights flash in a sequence; repeat it from memory while the grid grows from 3×3 to 9×9. |
 | [`ghost-keys`](ghost-keys) | A word flashes and vanishes; type it from memory. |
 | [`cipher-rush`](cipher-rush) | Words scrambled with a secret letter key; crack the pattern and type the real word. |
