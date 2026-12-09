@@ -24,6 +24,7 @@ export const META = {
   'mental-math': { accent: '#f97316', round: '~1 min' },
   'number-recall': { accent: '#67e8f9', round: '~1 min' },
   'algorithm-detective': { accent: '#e11d48', round: '~3 min' },
+  'gut-check': { accent: '#ffd23f', round: '~2 min' },
 };
 
 export const GITHUB_PROFILE = 'https://github.com/ash310u';
