@@ -78,9 +78,11 @@
 .gch-name em { font: 700 10px var(--pixel); font-style: normal; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 4px 7px; transform: rotate(-2deg); }
 .gch-ask { margin: 6px 0 10px; font-size: clamp(17px, 2.6vw, 21px); line-height: 1.25; color: #403f4a; }
 
-.gch-stage { position: relative; flex: 1; min-height: 110px; background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--wobble); box-shadow: 5px 5px 0 var(--ink); overflow: hidden; margin: 0 5px 5px 0; }
+/* as wide as the page and 16:9 when there is room; shorter when the window is */
+.gch-stage { position: relative; flex: 0 1 auto; width: calc(100% - 5px); aspect-ratio: 16 / 9; min-height: 110px; background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--wobble); box-shadow: 5px 5px 0 var(--ink); overflow: hidden; margin: 0 5px 5px 0; }
 .gch-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gch-stage svg.gch-touch { touch-action: none; cursor: pointer; }
+.gch-event { justify-content: center; }
 .gch-ready { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .gch-under { flex-shrink: 0; padding-top: 12px; }
 
