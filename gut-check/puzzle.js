@@ -101,7 +101,8 @@ const MAKERS = { count: countSpec, track: trackSpec, angle: angleSpec, tempo: te
 /** The five event setups for a seed. A puzzle number always gives the same five. */
 export function makePuzzle(seed) {
   return EVENTS.map((ev, i) => {
-    const d = dice(mulberry32(seed * 7919 + i * 104729 + 13));
+    const d = dice(mulberry32(Math.imul(seed + 1, 2654435761) ^ Math.imul(i + 1, 40503)));
+    for (let k = 0; k < 8; k++) d.r(); // let the stream settle so close seeds don't look alike
     return { ...ev, spec: MAKERS[ev.id](d) };
   });
 }
