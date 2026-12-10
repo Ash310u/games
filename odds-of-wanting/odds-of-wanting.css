@@ -89,3 +89,13 @@
 .odw-red:active .odw-red-face, .odw-red.down .odw-red-face { transform: translateY(var(--travel)); filter: brightness(.9); }
 .odw-red:active .odw-red-wall, .odw-red.down .odw-red-wall { top: calc(var(--face) / 2 + var(--travel)); }
 .odw-keys { margin: 0; font: 700 10px var(--pixel); text-transform: uppercase; color: var(--pencil); }
+
+/* footer: share and the last few answers */
+.odw-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.odw-share { font: 700 11px var(--pixel) !important; text-transform: uppercase; background: #fff; border: 2.5px solid var(--ink); border-radius: 4px; box-shadow: 3px 3px 0 var(--ink); padding: 7px 12px; cursor: pointer; }
+.odw-share:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.odw-share:disabled { visibility: hidden; }
+.odw-last { display: flex; align-items: center; gap: 6px; font: 700 10px var(--pixel); text-transform: uppercase; color: var(--pencil); }
+.odw-last i { font-style: normal; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.odw-last i.yes { background: #c9f0dc; } .odw-last i.no { background: #ffd0d6; } .odw-last i.tie { background: #fff3bf; }
+.odw-last i.none { border-style: dashed; border-color: var(--faint); color: var(--faint); background: transparent; }
