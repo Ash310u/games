@@ -23,7 +23,8 @@ const OPS = {
   mod: (x) => { const p = any(BIG.filter((b) => b < x)) || 9973n; return { x: x % p, text: `mod ${fmt(p)}`, prime: true }; },
   xor: (x) => { const s = any(SHIFT); return { x: x ^ (x << s), text: `xor (x « ${s})` }; },
   add: (x) => { const p = any(ADD); return { x: x + p, text: `+ ${fmt(p)}`, prime: true }; },
-  sq: (x) => ({ x: x * x, text: 'squared' }),
+  // Squaring only small numbers keeps every line short enough for a phone.
+  sq: (x) => (x < 100000000n ? { x: x * x, text: 'squared' } : OPS.mul(x)),
 };
 
 /**
