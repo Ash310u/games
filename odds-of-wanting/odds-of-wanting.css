@@ -44,3 +44,20 @@
 .odw-board { width: 100%; display: grid; grid-template-columns: 1fr minmax(300px, 440px) 1fr; grid-template-areas: 'yes mid no'; align-items: center; gap: 12px; }
 .odw-mid { grid-area: mid; display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
 .odw-side.yes { grid-area: yes; } .odw-side.no { grid-area: no; }
+
+/* the two answers: no frame, just ink */
+.odw-side { text-align: center; min-width: 0; transition: opacity .25s, transform .25s; }
+.odw-side.yes { transform: rotate(-2deg); } .odw-side.no { transform: rotate(2deg); }
+.odw-word { font: 400 clamp(30px, 7vw, 68px)/1 var(--marker); text-transform: uppercase; }
+.odw-word span { padding: 0 .18em; }
+.odw-side.yes .odw-word { color: var(--green); } .odw-side.no .odw-word { color: var(--pink); }
+.odw-pct { margin-top: 6px; font: 700 clamp(34px, 9vw, 92px)/1 var(--pixel); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.odw-pct i { font: 400 .5em var(--hand); margin-left: .08em; }
+.odw-lean { margin-top: 8px; font: 700 clamp(9px, 1.4vw, 12px) var(--pixel); text-transform: uppercase; letter-spacing: .04em; color: var(--pencil); }
+.odw-side.idle .odw-pct { color: var(--faint); }
+.odw-side.calc .odw-pct { color: var(--pencil); }
+.odw-side.win .odw-word span, .odw-side.tie .odw-word span { background: linear-gradient(100deg, transparent 1%, var(--yellow) 4%, #ffe066 50%, var(--yellow) 96%, transparent 99%) no-repeat 0 78% / 100% 46%; }
+.odw-side.win { animation: odw-pop .35s ease-out; }
+.odw-side.win .odw-lean { color: var(--ink); }
+.odw-side.lose { opacity: .42; }
+@keyframes odw-pop { 0% { scale: .9; } 60% { scale: 1.08; } 100% { scale: 1; } }
