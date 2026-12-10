@@ -8,7 +8,7 @@ import Tape from './Tape.jsx';
 import Side from './Side.jsx';
 import './odds-of-wanting.css';
 
-const STEP_MS = 170;
+const STEP_MS = 150;
 const SPIN_MS = 70;
 
 /** The Odds of Wanting: one red button that answers with a yes / no split. */
@@ -22,12 +22,15 @@ export default function OddsOfWanting({ backHref }) {
   const [question, setQuestion] = useState('');
   const [copied, setCopied] = useState(false);
   const busy = useRef(false);
+  // The latest text, readable from the press handler without re-creating it.
+  const asked = useRef('');
+  asked.current = question;
 
   const press = useCallback(() => {
     if (busy.current) return;
     busy.current = true;
     tone(140, 0.09, 'square', 0.05, 70);
-    setRun(roll());
+    setRun(roll(asked.current));
     setShown(0);
     setCopied(false);
     setPhase('calc');
@@ -88,7 +91,7 @@ export default function OddsOfWanting({ backHref }) {
 
       <main className="odw-main">
         <label className="odw-q">
-          <small>your question (optional)</small>
+          <small>your message · it gets mixed into the roll</small>
           <input
             type="text" value={question} maxLength={70} placeholder="type it here…"
             onChange={(e) => setQuestion(e.target.value)}
