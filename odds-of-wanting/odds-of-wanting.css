@@ -124,3 +124,12 @@
   .odw-word { font-size: clamp(26px, 9vh, 44px); } .odw-pct { font-size: clamp(30px, 13vh, 60px); }
 }
 @media (prefers-reduced-motion: reduce) { .odw-root * { animation: none !important; transition: none !important; } }
+
+/* roomy screens: let the board grow into the page */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .odw-board { grid-template-columns: 1fr minmax(300px, 540px) 1fr; }
+  .odw-mid { gap: 26px; }
+  .odw-tape { height: 184px; padding: 10px 16px; font-size: 16px; }
+  .odw-red { --w: 232px; }
+  .odw-q input { font-size: 30px; }
+}
