@@ -78,3 +78,14 @@
 .odw-meta { color: var(--pencil); }
 @keyframes odw-line { from { opacity: 0; transform: translateY(8px); } }
 @keyframes odw-blink { 50% { opacity: 0; } }
+
+/* the red button: a cap that sinks into its own wall, no stand under it */
+.odw-red { --w: 178px; --face: calc(var(--w) * .52); --travel: calc(var(--w) * .13); position: relative; flex-shrink: 0; width: var(--w); height: calc(var(--face) + var(--w) * .19); padding: 0; background: none; border: 0; cursor: pointer; outline: none; touch-action: manipulation; }
+.odw-red::before { content: ''; position: absolute; left: -3%; right: -3%; bottom: -7%; height: var(--face); border-radius: 50%; background: rgba(42, 42, 53, .22); }
+.odw-red-wall { position: absolute; left: 0; right: 0; top: calc(var(--face) / 2); bottom: 0; background: var(--red-dark); border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 50% 50% / 0 0 calc(var(--face) / 2) calc(var(--face) / 2); transition: top .07s; }
+.odw-red-face { position: absolute; left: 0; right: 0; top: 0; height: var(--face); display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: radial-gradient(ellipse at 34% 26%, #ff8a8c 0 13%, var(--red) 42%, #c9262a 100%); font: 400 calc(var(--w) * .2)/1 var(--marker); letter-spacing: .06em; color: #fff; text-shadow: 2px 2px 0 var(--red-dark); transition: transform .07s, filter .07s; }
+.odw-red:hover .odw-red-face { filter: brightness(1.07); }
+.odw-red:focus-visible .odw-red-face { box-shadow: 0 0 0 4px var(--yellow); }
+.odw-red:active .odw-red-face, .odw-red.down .odw-red-face { transform: translateY(var(--travel)); filter: brightness(.9); }
+.odw-red:active .odw-red-wall, .odw-red.down .odw-red-wall { top: calc(var(--face) / 2 + var(--travel)); }
+.odw-keys { margin: 0; font: 700 10px var(--pixel); text-transform: uppercase; color: var(--pencil); }
