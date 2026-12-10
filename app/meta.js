@@ -25,6 +25,7 @@ export const META = {
   'number-recall': { accent: '#67e8f9', round: '~1 min' },
   'algorithm-detective': { accent: '#e11d48', round: '~3 min' },
   'gut-check': { accent: '#ffd23f', round: '~2 min' },
+  'odds-of-wanting': { accent: '#e5383b', round: '~5 sec' },
 };
 
 export const GITHUB_PROFILE = 'https://github.com/ash310u';
