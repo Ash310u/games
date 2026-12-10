@@ -1,6 +1,8 @@
 // The roll: a fresh random seed, mixed with the far-end decimals of a few
 // random divisions, pushed through a chain of prime arithmetic and squeezed
 // into 0..100. Every line shown on screen is the real working.
+import { digest } from './message.js';
+
 const SMALL = [31n, 37n, 53n, 97n, 131n, 257n, 521n, 1031n, 6151n, 7919n];
 const BIG = [9973n, 15485863n, 104729n, 611953n, 1299709n, 32452843n, 86028121n];
 const ADD = [17n, 101n, 1009n, 10007n, 65537n];
@@ -67,13 +69,19 @@ function smash(digits) {
 }
 
 /**
- * One roll. Returns the steps in order and the final yes percentage.
+ * One roll, stirred by `message` when one is typed. Returns the steps in order and the final yes percentage.
  * A step is `{ text, prime, lead, value }`; `value` is the number after that
  * step and `lead` is a dimmed part shown before it.
  */
-export function roll() {
+export function roll(message = '') {
   let x = seed();
-  const steps = [{ text: 'seed ← noise + clock', value: fmt(x) }];
+  const said = digest(message);
+  const steps = [...(said ? said.steps : []), { text: 'seed ← noise + clock', value: fmt(x) }];
+  if (said) {
+    // Layer zero: the typed message, boiled down to a number, stirs the seed.
+    x = (x * 65537n) ^ said.value;
+    steps.push({ text: '× 65 537 xor message', value: fmt(x) });
+  }
   const push = (op) => {
     const r = OPS[op](x);
     x = r.x;
@@ -94,7 +102,7 @@ export function roll() {
   const hit = smash(woven);
   say(`cut ${hit.cut} + flip`, group(hit.digits));
   x ^= BigInt(hit.digits);
-  say('xor seed', fmt(x));
+  say('xor running total', fmt(x));
   push('mod');
 
   // Layer two: prime arithmetic.
