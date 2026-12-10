@@ -16,6 +16,13 @@ export const GAMES = [
     load: () => import('./gut-check/index.js'),
   },
   {
+    slug: 'odds-of-wanting',
+    title: 'The Odds of Wanting',
+    blurb: 'Ask a yes or no question and smash the red button. A pile of prime arithmetic rolls in front of you and answers with a split.',
+    tags: ['random', 'decision'],
+    load: () => import('./odds-of-wanting/index.js'),
+  },
+  {
     slug: 'algorithm-detective',
     title: 'Algorithm Detective',
     blurb: 'An unknown algorithm is on the loose. Study witness statements, footage and timing evidence, then name the culprit.',
