@@ -12,7 +12,7 @@ function Line({ step }) {
   }, [step]);
   return (
     <div className="odw-line" ref={ref}>
-      {step.text}{step.prime && <em> (prime)</em>} {step.last ? '→' : '='} {step.lead && <u>{step.lead}</u>}<b>{step.value}</b>
+      {step.text}{step.prime && <em> (prime)</em>} {step.last ? '→' : '='} {step.lead && <u>{step.lead}</u>}<b>{step.value}</b>{step.tail && <u>{step.tail}</u>}
     </div>
   );
 }
@@ -23,7 +23,7 @@ function Line({ step }) {
  */
 export default function Tape({ steps, shown, result }) {
   if (!steps) {
-    return <div className="odw-tape"><p className="odw-tape-hint">think of a yes / no question,<br />then smash the button</p></div>;
+    return <div className="odw-tape"><p className="odw-tape-hint">write your question above,<br />then smash the button</p></div>;
   }
   const from = Math.max(0, shown - (result ? SHOW - 2 : SHOW));
   const lines = steps.slice(from, shown);
