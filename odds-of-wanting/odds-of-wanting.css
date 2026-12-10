@@ -99,3 +99,28 @@
 .odw-last i { font-style: normal; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .odw-last i.yes { background: #c9f0dc; } .odw-last i.no { background: #ffd0d6; } .odw-last i.tie { background: #fff3bf; }
 .odw-last i.none { border-style: dashed; border-color: var(--faint); color: var(--faint); background: transparent; }
+
+/* phones: the working-out goes on top, the button stays between YES and NO */
+@media (max-width: 720px) {
+  .odw-board { grid-template-columns: 1fr auto 1fr; grid-template-areas: 'tape tape tape' 'yes btn no' 'keys keys keys'; gap: 22px 6px; }
+  .odw-mid { display: contents; }
+  .odw-tape { grid-area: tape; }
+  .odw-red { grid-area: btn; --w: clamp(104px, 31vw, 150px); }
+  .odw-keys { grid-area: keys; text-align: center; }
+  .odw-q input { font-size: 21px; }
+  .odw-foot { justify-content: center; }
+}
+@media (pointer: coarse) { .odw-keys, .odw-share kbd { display: none; } }
+/* short screens, such as a phone on its side */
+@media (max-height: 520px) {
+  .odw-root { gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+  .odw-main { gap: 4px; }
+  .odw-mid { gap: 8px; }
+  .odw-tape { height: 86px; padding: 4px 10px; line-height: 1.6; }
+  .odw-tape-hint { font-size: 17px; }
+  .odw-red { --w: 124px; }
+  .odw-q small, .odw-keys, .odw-lean { display: none; }
+  .odw-q input { font-size: 19px; }
+  .odw-word { font-size: clamp(26px, 9vh, 44px); } .odw-pct { font-size: clamp(30px, 13vh, 60px); }
+}
+@media (prefers-reduced-motion: reduce) { .odw-root * { animation: none !important; transition: none !important; } }
