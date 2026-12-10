@@ -8,7 +8,7 @@ import Tape from './Tape.jsx';
 import Side from './Side.jsx';
 import './odds-of-wanting.css';
 
-const STEP_MS = 210;
+const STEP_MS = 170;
 const SPIN_MS = 70;
 
 /** The Odds of Wanting: one red button that answers with a yes / no split. */
