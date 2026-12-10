@@ -1,9 +1,18 @@
+import { useLayoutEffect, useRef } from 'react';
+
 const SHOW = 5;
 
 function Line({ step }) {
+  // Long numbers are squeezed to the window's width instead of being cut off.
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const room = el.parentElement.clientWidth;
+    el.style.transform = el.offsetWidth > room ? `scale(${room / el.offsetWidth})` : '';
+  }, [step]);
   return (
-    <div className="odw-line">
-      {step.text}{step.prime && <em> (prime)</em>} {step.last ? '→' : '='} <b>{step.value}</b>
+    <div className="odw-line" ref={ref}>
+      {step.text}{step.prime && <em> (prime)</em>} {step.last ? '→' : '='} {step.lead && <u>{step.lead}</u>}<b>{step.value}</b>
     </div>
   );
 }

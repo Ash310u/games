@@ -66,9 +66,10 @@
 .odw-tape { width: 100%; height: 148px; flex-shrink: 1; min-height: 62px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 8px 12px; background: var(--card); border: 2.5px dashed var(--pencil); border-radius: 10px; font: 400 clamp(10px, 2.9vw, 13.5px)/1.9 var(--pixel); }
 .odw-tape-hint { margin: auto; text-align: center; font: 21px/1.25 var(--hand); color: var(--pencil); }
 .odw-row { flex-shrink: 0; white-space: nowrap; transition: opacity .2s; animation: odw-line .16s ease-out; }
-.odw-line { display: inline-block; padding: 0 4px; }
+.odw-line { display: inline-block; padding: 0 4px; transform-origin: left center; }
 .odw-line em { font-style: normal; color: #c0392b; }
 .odw-line b { font-weight: 700; }
+.odw-line u { text-decoration: none; color: var(--faint); }
 .odw-row.now .odw-line { background: var(--yellow); }
 .odw-row.now .odw-line::after { content: '▌'; margin-left: 2px; animation: odw-blink .5s steps(2) infinite; }
 .odw-row.age1 { opacity: .7; } .odw-row.age2 { opacity: .42; }
